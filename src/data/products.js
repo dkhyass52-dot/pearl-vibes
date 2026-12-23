@@ -1,7 +1,7 @@
 /* ==========================================================================
    CATALOGUE PEARL VIBES
    - Chaque produit a une photo : public/img/<id>.webp (portrait 4:5 conseillé)
-   - cat : "collier" | "bracelet" | "baya"
+   - cat : "collier" | "bracelet" | "baya" | "cheveux"
    - sub : sous-catégorie (voir SUBS plus bas)
    - stock <= 3 affiche « Plus que X en stock » et classe la pièce en « Séries limitées »
    - feat : true = affiché dans les coups de cœur de la page d'accueil
@@ -13,20 +13,24 @@ export const CATS = {
   bracelet: { slug: "bracelets", label: "Bracelets", single: "Bracelet", cover: ["br-trio-oeil-tigre", "br-trio-malachite", "br-sept-pierres"],
               intro: "Pierres naturelles, sets pour lui et bracelets à charms colorés. À porter seul ou à accumuler au poignet." },
   baya:     { slug: "bayas",     label: "Bayas",     single: "Baya",     cover: ["baya-soleil-coeurs", "baya-nuit-trefles", "baya-rose-poudre"],
-              intro: "Sets de bayas en cristal, trèfles et perles nacrées, ajustés à votre tour de taille. Faites-y écrire un prénom ou un message." }
+              intro: "Sets de bayas en cristal, trèfles et perles nacrées, ajustés à votre tour de taille. Faites-y écrire un prénom ou un message." },
+  cheveux:  { slug: "cheveux",   label: "Cheveux",   single: "Bijou de cheveux", cover: ["chv-cauris-spirales", "chv-cauris-anneaux"],
+              intro: "Des cauris à glisser dans les tresses, les locks et les vanilles. Ils se posent et s'enlèvent sans défaire la coiffure." }
 };
 
 export const SUBS = {
   collier:  [["perle", "Perles nacrées"], ["rocaille", "Rocailles & initiales"], ["ocean", "Coquillages & mer"], ["parure", "Parures"]],
   bracelet: [["pierre", "Pierres naturelles"], ["homme", "Pour lui"], ["charms", "Charms & couleurs"]],
-  baya:     [["prenom", "Prénom & message"], ["trefle", "Trèfles & charms"]]
+  baya:     [["prenom", "Prénom & message"], ["trefle", "Trèfles & charms"]],
+  cheveux:  []
 };
 
 /* Options proposées par défaut selon la catégorie (modifiables produit par produit avec "opts") */
 export const DEFAULT_OPTS = {
   collier:  { longueur: ["42 cm", "45 cm", "50 cm"] },
   bracelet: { taille: ["S", "M", "L"] },
-  baya:     { fermoir: ["Nouage traditionnel", "Fermoir amovible"], taille: ["Sur mesure"] }
+  baya:     { fermoir: ["Nouage traditionnel", "Fermoir amovible"], taille: ["Sur mesure"] },
+  cheveux:  {}
 };
 
 const RAW = [
@@ -86,13 +90,13 @@ const RAW = [
   { id: "br-duo-onyx-turquoise", name: "Duo Onyx & Turquoise Griffes", cat: "bracelet", sub: "homme", price: 10000, stock: 6, badges: ["Lot de 2"],
     mat: "Onyx mat, howlite turquoise, fermoirs griffes zirconés", colors: ["#16161c", "#3fb8c4", "#d8ae55"], opts: { taille: ["M", "L", "XL"] },
     desc: "Onyx mat et turquoise, chacun orné d'un motif griffe pavé de zircons, doré ou noir." },
-  { id: "br-stack-jaspe-onyx", name: "Stack Jaspe & Onyx", cat: "bracelet", sub: "homme", price: 7500, stock: 10, badges: ["À l'unité ou en lot"],
+  { id: "br-stack-jaspe-onyx", name: "Stack Jaspe & Onyx", cat: "bracelet", sub: "homme", price: 7500, stock: 10, badges: ["À l'unité"],
     mat: "Jaspe paysage, onyx mat, hématite, lave", colors: ["#c9902e", "#16161c", "#4a4d57"],
-    opts: { quantité: ["1 bracelet", "Lot de 3", "Lot de 7"], taille: ["M", "L", "XL"] },
-    desc: "Jaspe paysage, onyx mat et hématite dorée. Sept modèles qui s'empilent, à l'unité ou en lot." },
-  { id: "br-stack-lave-hematite", name: "Stack Lave & Hématite", cat: "bracelet", sub: "homme", price: 7000, stock: 10, badges: ["À l'unité ou en lot"],
+    opts: { taille: ["M", "L", "XL"] },
+    desc: "Jaspe paysage, onyx mat et hématite dorée. Sept modèles qui s'empilent." },
+  { id: "br-stack-lave-hematite", name: "Stack Lave & Hématite", cat: "bracelet", sub: "homme", price: 7000, stock: 10, badges: ["À l'unité"],
     mat: "Pierre de lave, hématite, onyx, agate orange, quartz irisé", colors: ["#2a2a30", "#4a4d57", "#e0892e"],
-    opts: { quantité: ["1 bracelet", "Lot de 3", "Lot de 7"], taille: ["M", "L", "XL"] },
+    opts: { taille: ["M", "L", "XL"] },
     desc: "Lave, hématite et onyx, réveillés par une touche d'agate orange ou de quartz irisé." },
   { id: "br-set-lagon", name: "Set Bleu Lagon & Charms", cat: "bracelet", sub: "charms", price: 6500, stock: 8, isNew: 2, badges: ["Lot de 4"],
     mat: "Perles de verre, charms, strass", colors: ["#1aa0d8", "#bfe6f7"],
@@ -136,9 +140,23 @@ const RAW = [
   { id: "baya-rose-poudre", name: "Set Rose Poudré", cat: "baya", sub: "prenom", price: 12000, stock: 7, perso: true, badges: ["3 rangs"],
     mat: "Cristal rose, fleurs roses, étoiles, lettres", colors: ["#f0a8c8", "#d8ae55"],
     desc: "Cristal rose poudré, petites fleurs et étoiles, et votre prénom ou un message comme « I choose me »." },
+  { id: "baya-cristal-rose", name: "Set Cristal Rose & Pampilles", cat: "baya", sub: "trefle", price: 13500, stock: 5, feat: true, isNew: 4, badges: ["3 rangs", "Nouveau"],
+    mat: "Cristal rose et fuchsia, pampilles, fin rang doré", colors: ["#f0a8c8", "#d6248a", "#d8ae55"],
+    desc: "Deux rangs de cristal rose piqués de fuchsia, de petites pampilles qui bougent quand vous marchez, et un rang doré très fin." },
+  { id: "baya-rouge-message", name: "Set Rouge & Or à Message", cat: "baya", sub: "prenom", price: 15500, stock: 4, feat: true, isNew: 4, perso: true, badges: ["4 rangs", "Nouveau"],
+    mat: "Perles rouges, blanches et dorées, papillons, lettres", colors: ["#c8283c", "#f4f1ea", "#d8ae55"],
+    desc: "Quatre rangs rouge, blanc et or avec papillons et pampilles. Le deuxième rang porte votre message, comme « Favorite distraction »." },
   { id: "baya-cristal-papillons", name: "Set Cristal & Papillons", cat: "baya", sub: "prenom", price: 12000, stock: 3, perso: true, badges: ["3 rangs"],
     mat: "Cristal irisé, papillons nacrés, lettres", colors: ["#eef2f8", "#c9d8f0"],
-    desc: "Trois rangs de cristal irisé qui scintillent, papillons nacrés et un message d'amour au centre." }
+    desc: "Trois rangs de cristal irisé qui scintillent, papillons nacrés et un message d'amour au centre." },
+
+  /* ---------------- CHEVEUX ---------------- */
+  { id: "chv-cauris-spirales", name: "Cauris & Spirales Dorées", cat: "cheveux", price: 3500, stock: 12, feat: true, isNew: 4, badges: ["Lot de 3", "Nouveau"],
+    mat: "Cauris naturels, spirales en fil doré", colors: ["#f3ede2", "#d8ae55"],
+    desc: "Trois spirales dorées à enrouler autour d'une tresse ou d'une lock, avec un cauri qui pend au bout." },
+  { id: "chv-cauris-anneaux", name: "Cauris à Anneaux Argentés", cat: "cheveux", price: 3000, stock: 15, isNew: 4, badges: ["Lot de 8", "Nouveau"],
+    mat: "Cauris naturels, anneaux argentés", colors: ["#f3ede2", "#cfd2d6"],
+    desc: "Huit cauris montés sur anneaux ouvrants. On les pique dans les tresses, où l'on veut, en une minute." }
 ];
 
 export const P = RAW.map((p, i) => ({ isNew: 0, badges: [], rank: i + 1, ...p, opts: p.opts || DEFAULT_OPTS[p.cat] }));

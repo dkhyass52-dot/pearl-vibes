@@ -1,12 +1,12 @@
 {
   "name": "pearl-vibes",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Boutique Pearl Vibes : accessoires en perles, commande via WhatsApp",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/pages.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

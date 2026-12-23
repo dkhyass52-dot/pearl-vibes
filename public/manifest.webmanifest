@@ -1,0 +1,39 @@
+{
+ "name": "Pearl Vibes",
+ "short_name": "Pearl Vibes",
+ "description": "Bijoux en perles montés à la main à Cotonou",
+ "lang": "fr",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#b10c43",
+ "theme_color": "#b10c43",
+ "icons": [
+  {
+   "src": "/icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "L'Atelier",
+   "url": "/atelier"
+  },
+  {
+   "name": "Tous les bijoux",
+   "url": "/boutique"
+  }
+ ]
+}

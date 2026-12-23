@@ -1,0 +1,222 @@
+/* Toutes les pages du site, écrites en HTML. Ce fichier sert deux fois :
+   dans le navigateur, et au moment du build pour créer une vraie page par bijou. */
+import { SHOP } from "./config.js";
+import { P, CATS, SUBS } from "./data/products.js";
+import { LOOK } from "./data/look.js";
+import { BEADS, KIND, LETTER } from "./data/atelier.js";
+import { bead, near } from "./perles.js";
+import { L } from "./liens.js";
+
+export const fmt = n => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f") + "\u00a0F";
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const byId = id => P.find(p => p.id === id);
+export const inCat = k => k === "all" ? P : P.filter(p => p.cat === k);
+export const waLink = t => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(t);
+export const ALL = { slug: "boutique", label: "Tous les bijoux", single: "Bijou", tone: "grenade", intro: "Colliers, bracelets, bayas et cauris : toute la collection, montée à la main à Cotonou." };
+export const TONES = { collier: "soleil", bracelet: "rose", baya: "mala", cheveux: "grenade" };
+export const catOf = k => k === "all" ? ALL : { ...CATS[k], tone: TONES[k] };
+export const slugOf = Object.fromEntries([...Object.entries(CATS).map(([k, c]) => [c.slug, k]), ["boutique", "all"]]);
+const minP = l => Math.min(...l.map(p => p.price));
+const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const photo = (id, cls = "", sizes = "(max-width:700px) 100vw, 50vw", lazy = true) => `<img class="${cls}" src="/img/${id}.webp" srcset="/img/${id}-s.webp 560w, /img/${id}.webp 1100w" sizes="${sizes}" alt="" ${lazy ? 'loading="lazy"' : ""} decoding="async">`;
+
+/* fil de perles aux couleurs d'un bijou */
+export const strand = (p, n = 7) => { const s = p.colors.map(near); return `<span class="strand">${Array.from({ length: n }, (_, i) => bead(s[i % s.length])).join("")}</span>` };
+
+/* ---------- une pièce dans la mosaïque ---------- */
+export function tile(p, wish = [], big = false) {
+  const k = LOOK[p.id] || {}, t = k.tone || TONES[p.cat];
+  return `<article class="tile w-${t}${k.cut ? "" : " full"}${big ? " big" : ""}" data-id="${p.id}">
+  <a class="t-a" href="${L("/bijou/" + p.id)}" aria-label="${esc(p.name)}, ${fmt(p.price)}">
+    ${k.cut ? `<span class="t-img"><img src="/img/cut/${p.id}-s.webp" alt="" loading="lazy" decoding="async"></span><span class="t-worn">${photo(p.id, "", "(max-width:700px) 50vw, 25vw")}</span>` : `<span class="t-ph">${photo(p.id, "", "(max-width:700px) 50vw, 25vw")}</span>`}
+    <span class="t-tx"><b>${p.name}</b><span class="t-pr">${fmt(p.price)}</span></span>
+    ${p.stock <= 3 ? `<em class="t-tag">Plus que ${p.stock}</em>` : p.isNew > 2 ? `<em class="t-tag">Nouveau</em>` : ""}
+  </a>
+  <button class="heart" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Garder ${esc(p.name)} dans vos favoris">${ic("heart")}</button>
+  <button class="plus" data-add="${p.id}" aria-label="Ajouter ${esc(p.name)} au panier">${ic("plus")}</button>
+</article>`;
+}
+
+/* la dernière case de la mosaïque : elle remplit la ligne, quel que soit le nombre de bijoux */
+export const promo = n => `<a class="promo w-nuit" href="${L("/atelier")}" style="--c4:${4 - n % 4};--c3:${3 - n % 3};--c2:${2 - n % 2}"><span class="strand">${[0, 0, 3, 10, 3, 0, 0].map(s => bead(s)).join("")}</span><b>Vous l'imaginez autrement ?</b><span>Composez-le dans l'Atelier</span></a>`;
+
+/* ---------- accueil ---------- */
+/* les huit coups de cœur, dans l'ordre de la mosaïque */
+const COEUR = ["col-noeud-perle", "br-sept-pierres", "baya-cristal-rose", "col-galets-etoile", "col-duo-noir", "baya-rouge-message", "br-duo-onyx-turquoise", "chv-cauris-spirales"];
+const WORLD = [
+  { k: "collier", t: "soleil", img: "monde-colliers", alt: "Collier de grosses perles nacrées tenu dans la main", tx: "Perles nacrées, coquillages, initiales : du plus discret au plus habillé." },
+  { k: "bracelet", t: "rose", img: "monde-bracelets", alt: "Onze bracelets en éclats de pierres portés au poignet", tx: "Malachite, œil-de-tigre, onyx, lave : aucun n'est identique à l'autre." },
+  { k: "baya", t: "mala", img: "monde-bayas", alt: "Bayas noires et dorées avec messages en lettres", tx: "Cristal, trèfles et lettres, à votre tour de taille et à votre prénom." },
+  { k: "cheveux", t: "grenade", img: "monde-cheveux", alt: "Cauris montés sur des spirales dorées, pour tresses et locks", tx: "Des cauris pour les tresses et les locks, posés en une minute.", cta: "Voir les cauris" }
+];
+export function home({ wish = [] } = {}) {
+  const feat = COEUR.map(byId).filter(Boolean);
+  return `
+<section class="hero w-grenade" id="hero" data-tone="grenade">
+  <canvas class="h-back" aria-hidden="true"></canvas>
+  <h1 class="h-title"><span class="ln">On est là </span><span class="ln">pour </span><br class="mob"><span class="ln">enfiler </span><span class="ln">des perles.</span></h1>
+  <canvas class="h-front" aria-hidden="true"></canvas>
+  <div class="h-slot" aria-hidden="true"></div>
+  <div class="h-foot">
+    <p>Bijoux en perles faits main à Cotonou. Commande sur WhatsApp.</p>
+    <form class="h-form" id="nameForm" autocomplete="off"><label for="hName">Votre prénom en perles</label>
+      <span class="pill"><input id="hName" maxlength="12" placeholder="Ex. Ayélé" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">En faire un bijou</button></span></form>
+  </div>
+</section>
+
+<section class="trip" id="collections">
+  <div class="pin">${WORLD.map((w, i) => { const l = inCat(w.k), c = CATS[w.k]; return `
+    <div class="plan w-${w.t}" data-i="${i}" data-tone="${w.t}">
+      <h2>${c.label}</h2>
+      <img class="p-obj" src="/img/monde/${w.img}.webp" alt="${w.alt}" ${i ? 'loading="lazy"' : ""} decoding="async">
+      <div class="p-tx"><p>${w.tx}</p><a class="btn" href="${L("/" + c.slug)}">${w.cta || `Voir les ${l.length} ${c.label.toLowerCase()}`}</a><span class="p-from">dès ${fmt(minP(l))}</span></div>
+    </div>`; }).join("")}
+    <i class="b seed" aria-hidden="true" style="--s:0"></i>
+  </div>
+</section>
+
+<section class="quilt-sec" id="coups-de-coeur" data-tone="blanc">
+  <div class="q-head"><h2>Nos coups de cœur</h2><a class="btn line" href="${L("/boutique")}">Voir les ${P.length} bijoux</a></div>
+  <div class="quilt">${feat.map(p => tile(p, wish)).join("")}</div>
+</section>
+
+${atelier()}
+
+<section class="how w-rose" data-tone="rose">
+  <div class="how-in">
+    <div class="how-tx"><h2>Votre commande s'écrit toute seule</h2>
+      <ol class="steps">
+        <li>${bead(0)}<div><b>Choisissez vos pièces</b><p>Taille, couleur, prénom ou message : tout se règle sur la page du bijou.</p></div></li>
+        <li>${bead(3)}<div><b>Touchez « Commander sur WhatsApp »</b><p>Le message est déjà rempli, avec le détail et le total. Vous n'avez qu'à l'envoyer.</p></div></li>
+        <li>${bead(10)}<div><b>On confirme et on livre</b><p>Paiement à la livraison à Cotonou et Calavi, ou par Mobile Money pour les autres villes.</p></div></li>
+      </ol></div>
+    <figure class="chat"><div class="bub">${esc(`Bonjour Pearl Vibes ✨\nJe souhaite commander :\n\n1. Set Onyx & Or (82 cm, « AYABA ») × 1 = ${fmt(12500)}\n2. Collier Initiale (Ivoire, 40 cm) × 1 = ${fmt(5000)}\n\nLivraison (Cotonou) : ${fmt(1000)}\nTotal : ${fmt(18500)}`)}<span>14:32</span></div><figcaption>Exemple de message</figcaption></figure>
+  </div>
+</section>
+
+<section class="story w-blanc" id="histoire" data-tone="blanc">
+  <div class="st-img">${photo("br-trio-oeil-tigre", "", "(max-width:800px) 100vw, 50vw")}</div>
+  <div class="st-tx"><h2>Montées une à une, à Cotonou</h2>
+    <p>Nous choisissons le cristal, les perles nacrées et les pierres naturelles pour leur éclat et leur solidité. Les bayas sont montées sur coton ciré ou avec un fermoir amovible, les colliers et les bracelets sur fil gainé, avec un nœud discret toutes les dix perles.</p>
+    <p>Un prénom à faire écrire, une taille à ajuster, une couleur introuvable ? Écrivez-nous, nous répondons dans la journée.</p>
+    <p class="row"><a class="btn wa" data-ask href="${waLink(`Bonjour ${SHOP.name}, j'ai une question sur vos bijoux.`)}" target="_blank" rel="noopener">${ic("wa")}Écrire sur WhatsApp</a><a class="btn line" href="${L("/aide")}">Tailles, livraison, entretien</a></p></div>
+</section>`;
+}
+
+/* ---------- atelier ---------- */
+export function atelier(page = false) {
+  return `
+<section class="atelier w-nuit" id="atelier" data-tone="nuit">
+  <div class="at-in">
+    <div class="at-head"><${page ? "h1" : "h2"}>L'Atelier</${page ? "h1" : "h2"}><p>Enfilez vos perles une à une. Nous montons exactement ce que vous voyez<span class="lg">, puis nous vous envoyons une photo avant la livraison</span>.</p></div>
+    <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Votre création. Touchez une perle pour la retirer."></canvas><p class="at-hint" id="atHint">Touchez une perle pour la retirer</p></div>
+    <div class="panel">
+      <div class="seg" id="kind" role="group" aria-label="Type de pièce">${Object.entries(KIND).map(([k, v], i) => `<button aria-pressed="${!i}" data-k="${k}">${v.label}</button>`).join("")}</div>
+      <div class="len"><label for="len"><span id="lenHint">Tour de poignet</span><output id="lenOut" for="len">17 cm</output></label><input type="range" id="len" min="14" max="22" step="0.5" value="17"></div>
+      <div class="tray" id="tray" role="group" aria-label="Ajouter une perle">${BEADS.map(b => `<button data-b="${b.id}">${bead(b.s)}<span>${b.name.replace("Perle ", "").replace(/^./, c => c.toUpperCase())}</span><em>${b.p}\u00a0F</em></button>`).join("")}</div>
+      <form class="at-name" id="atName" autocomplete="off"><label for="aName">Prénom en lettres, ${LETTER.p}\u00a0F la perle</label><span class="pill"><input id="aName" maxlength="12" placeholder="Ex. Ayélé" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button type="submit">Enfiler</button></span></form>
+      <div class="acts"><button id="mRand">Surprenez-moi</button><button id="mFill">Compléter</button><button id="mUndo">Annuler</button><button id="mClear">Vider</button></div>
+      <div class="at-sum"><p><b id="atTotal">0 F</b><span id="atInfo">Fil, fermoir doré et montage inclus</span></p><button class="btn" id="atAdd">Ajouter au panier</button></div>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ---------- catalogue ---------- */
+export function shop(k, { wish = [] } = {}) {
+  const c = catOf(k), l = inCat(k);
+  return `
+<section class="cat-head w-${c.tone}" data-tone="${c.tone}">
+  <h1>${c.label}</h1><p>${c.intro}</p>
+  <nav class="cat-nav" aria-label="Collections">${["all", ...Object.keys(CATS)].map(x => `<a href="${L("/" + catOf(x).slug)}" ${x === k ? 'aria-current="page"' : ""}>${x === "all" ? "Tout" : CATS[x].label}</a>`).join("")}</nav>
+</section>
+<section class="shop" data-tone="blanc">
+  <div class="tools"><div class="chips scroll" id="subs" role="group" aria-label="Filtrer"></div>
+    <label class="sel"><span class="sr">Prix</span><select id="fPrice"><option value="all">Tous les prix</option><option value="0-8000">Moins de 8 000 F</option><option value="8000-12001">8 000 à 12 000 F</option><option value="12001-999999">Plus de 12 000 F</option></select></label>
+    <label class="sel"><span class="sr">Trier</span><select id="fSort"><option value="feat">Sélection</option><option value="new">Nouveautés</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select></label></div>
+  <div class="quilt" id="grid" aria-live="polite">${sorted(l, "feat").map(p => tile(p, wish)).join("")}${promo(l.length)}</div>
+  ${k === "baya" ? `<a class="band w-soleil" href="${L("/aide")}"><b>Quelle longueur choisir ?</b><span>Mesurez votre tour, nous calculons la baya.</span></a>` : ""}
+</section>`;
+}
+export function subsOf(k) {
+  const l = inCat(k), s = k === "all" ? [] : SUBS[k].map(([id, lab]) => [id, lab, l.filter(p => p.sub === id).length]);
+  return [["all", "Tout", l.length], ...s, ["perso", "Avec un prénom", l.filter(p => p.perso).length], ["rare", "Dernières pièces", l.filter(p => p.stock <= 3).length]].filter(x => x[2] > 0);
+}
+export function sorted(l, s) {
+  l = [...l]; if (s === "asc") l.sort((a, b) => a.price - b.price); else if (s === "desc") l.sort((a, b) => b.price - a.price); else if (s === "new") l.sort((a, b) => b.isNew - a.isNew || a.rank - b.rank); else l.sort((a, b) => (!!b.feat - !!a.feat) || a.rank - b.rank); return l;
+}
+
+/* ---------- un bijou ---------- */
+const cap = s => s[0].toUpperCase() + s.slice(1);
+export function product(p, { wish = [] } = {}) {
+  const k = LOOK[p.id] || {}, t = k.tone || TONES[p.cat], c = CATS[p.cat];
+  const rel = P.filter(x => x.cat === p.cat && x.id !== p.id).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub) || a.rank - b.rank).slice(0, 4);
+  return `
+<article class="pdp">
+  <div class="pd-gal w-${t}" data-tone="${k.cut ? t : "photo"}">
+    <div class="pd-track" id="track" tabindex="0" aria-label="Photos de ${esc(p.name)}">
+      ${k.cut ? `<figure class="sl cut"><img src="/img/cut/${p.id}.webp" alt="${esc(p.name)}" fetchpriority="high"></figure>` : ""}
+      <figure class="sl"><img src="/img/${p.id}.webp" alt="${esc(p.name)}, photo" ${k.cut ? 'loading="lazy"' : 'fetchpriority="high"'}></figure>
+    </div>
+    ${k.cut ? `<div class="pd-dots" id="dots"><button aria-pressed="true">Le bijou</button><button aria-pressed="false">La photo</button></div>` : ""}
+  </div>
+  <div class="pd-info">
+    <a class="back" href="${L("/" + c.slug)}">${c.label}</a>
+    <h1>${p.name}</h1>
+    <p class="pd-price"><b id="pdPrice">${fmt(p.price)}</b>${p.badges.filter(b => b !== "Nouveau").map(b => `<span>${b}</span>`).join("")}</p>
+    <p class="pd-desc">${p.desc}</p>
+    <form id="pdForm" autocomplete="off">
+    ${Object.entries(p.opts).filter(([o, v]) => !(p.cat === "baya" && o === "taille")).map(([o, v]) => `<fieldset data-opt="${esc(o)}"><legend>${cap(o)}</legend><div class="opts">${v.map((x, i) => `<label><input type="radio" name="o-${esc(o)}" value="${esc(x)}" ${i ? "" : "checked"}><span>${x}</span></label>`).join("")}</div></fieldset>`).join("")}
+    ${p.cat === "baya" ? `<div class="fld"><label for="pdWaist">Votre tour en cm</label><input id="pdWaist" type="number" inputmode="decimal" min="40" max="160" placeholder="Ex. 82"><a class="lnk" href="${L("/aide")}">Comment me mesurer</a></div>` : ""}
+    ${p.perso ? `<div class="fld"><label for="pdName">${p.id === "col-initiale" ? "Votre lettre" : "Prénom ou message, si vous en voulez un"}</label><input id="pdName" maxlength="${p.id === "col-initiale" ? 2 : 22}" placeholder="${p.id === "col-initiale" ? "Ex. A" : "Ex. Chioma"}" autocapitalize="characters" spellcheck="false"><div class="name-str" id="nameStr" aria-hidden="true"></div></div>` : ""}
+    <div class="buy"><div class="qty"><button type="button" data-d="-1" aria-label="Une de moins">−</button><output id="pdQty">1</output><button type="button" data-d="1" aria-label="Une de plus">+</button></div>
+      <button class="btn" type="submit">Ajouter<span class="lg">&nbsp;au panier</span></button>
+      <button class="round" type="button" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Garder dans vos favoris">${ic("heart")}</button></div>
+    </form>
+    <dl class="specs"><div><dt>Matières</dt><dd>${strand(p, 9)}${p.mat}</dd></div>
+      <div><dt>Disponibilité</dt><dd>${p.stock <= 3 ? `${p.stock} en stock, puis 3 jours sur commande` : "En stock, expédié sous 24 h"}</dd></div>
+      <div><dt>Entretien</dt><dd>Le parfum avant les bijoux, jamais après. Un chiffon doux suffit.</dd></div></dl>
+    <p class="row"><a class="btn line" data-ask target="_blank" rel="noopener" href="${waLink(`Bonjour ${SHOP.name}, pourriez-vous m'envoyer une photo portée de « ${p.name} » (${fmt(p.price)}) ? Merci !`)}">${ic("wa")}Demander une photo portée</a><button class="btn line" id="share" data-id="${p.id}">${ic("share")}Partager</button></p>
+  </div>
+</article>
+<section class="quilt-sec" data-tone="blanc"><div class="q-head"><h2>À porter avec</h2></div><div class="quilt">${rel.map(x => tile(x, wish)).join("")}</div></section>`;
+}
+
+/* ---------- aide ---------- */
+const FAQ = [
+  ["Comment se passe la commande ?", "Ajoutez vos pièces au panier, indiquez votre nom et votre quartier, puis touchez « Commander sur WhatsApp ». Votre panier s'écrit dans un message. Nous confirmons avec vous la disponibilité, le délai et le paiement."],
+  ["Quels moyens de paiement acceptez-vous ?", "Paiement à la livraison en espèces à Cotonou et Calavi, ou par MTN Mobile Money et Moov Money pour les autres villes."],
+  ["Puis-je faire écrire un prénom ?", "Oui, sur les bijoux qui ont une case « Prénom ou message » et dans l'Atelier. Les lettres disponibles vont de A à Z, sans accent, avec les chiffres."],
+  ["Combien de temps pour une pièce sur mesure ?", "Comptez 48 à 72 h pour une création de l'Atelier. Nous vous envoyons une photo de la pièce terminée avant l'expédition."],
+  ["Comment entretenir mes perles ?", "Mettez votre parfum avant vos bijoux, jamais après. Essuyez les perles nacrées avec un chiffon doux et rangez chaque pièce à plat dans sa pochette. Les bayas en coton ciré supportent la douche : laissez-les sécher à l'air libre."],
+  ["Livrez-vous hors du Bénin ?", "Oui, au Togo, au Nigeria, en Côte d'Ivoire et en Europe, sur devis selon le poids du colis. Choisissez « Hors Bénin » dans le panier."]
+];
+export function aide() {
+  return `
+<section class="cat-head w-soleil" data-tone="soleil"><h1>À votre mesure</h1><p>Un mètre ruban, trente secondes, et la pièce tombe juste.</p></section>
+<section class="sizes" data-tone="blanc">
+  <div class="sz"><h2>La baya</h2><p>Passez le mètre là où vous voulez la porter : à la taille, sur les hanches ou entre les deux.</p>
+    <div class="len big"><label for="waist"><span>Votre tour</span><output id="waistOut" for="waist">78 cm</output></label><input type="range" id="waist" min="50" max="140" step="1" value="78"></div>
+    <div class="waist-str" id="waistStr" aria-hidden="true"></div><p class="res" id="waistRes"></p></div>
+  <div class="sz"><h2>Le bracelet</h2><p>Mesurez juste au-dessus de l'os du poignet.</p>
+    <div class="len big"><label for="wrist"><span>Votre poignet</span><output id="wristOut" for="wrist">16 cm</output></label><input type="range" id="wrist" min="14" max="19.5" step="0.5" value="16"></div>
+    <div class="sz-row" id="wristRow">${[["S", 16], ["M", 17.5], ["L", 19], ["XL", 20.5]].map(([s, l]) => `<div data-s="${s}"><b>${s}</b><span>${String(l).replace(".", ",")} cm</span></div>`).join("")}</div><p class="res" id="wristRes"></p></div>
+</section>
+<section class="faq" id="faq" data-tone="blanc"><h2>Livraison, paiement, entretien</h2><div>${FAQ.map(([q, a], i) => `<details ${i ? "" : "open"}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
+  <table><caption>Frais de livraison</caption><tbody>${SHOP.zones.map(z => `<tr><td>${z.label}</td><td>${z.fee === null ? "Sur devis" : z.fee === 0 ? "Gratuit" : fmt(z.fee)}</td></tr>`).join("")}<tr><td>Dès ${fmt(SHOP.freeShipping)} d'achat, au Bénin</td><td>Offerte</td></tr></tbody></table></section>`;
+}
+export const lost = () => `<section class="cat-head w-grenade" data-tone="grenade"><h1>Le fil s'est cassé</h1><p>Cette page n'existe plus. Les bijoux, eux, sont toujours là.</p><p class="row"><a class="btn" href="${L("/boutique")}">Voir tous les bijoux</a></p></section>`;
+
+/* ---------- quelle page, quel titre ---------- */
+/* espaces insécables : un « ? » ou un « » » ne se retrouve jamais seul au début d'une ligne */
+const insec = h => h.replace(/ ([:?!;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+export function page(path, ctx) { const g = route(path, ctx); g.html = insec(g.html); return g }
+function route(path, ctx) {
+  const m = path.match(/^\/bijou\/([\w-]+)$/), p = m && byId(m[1]); const D = "Colliers, bracelets, bayas et cauris montés à la main à Cotonou. Commande sur WhatsApp, livraison au Bénin.";
+  if (p) return { html: product(p, ctx), title: `${p.name}, ${fmt(p.price)} | Pearl Vibes`, desc: p.desc, img: `/partage/${p.id}.jpg`, name: "bijou", p };
+  if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Cotonou", desc: D, img: "/partage/accueil.jpg", name: "accueil" };
+  const s = slugOf[path.slice(1)]; if (s) return { html: shop(s, ctx), title: `${catOf(s).label} en perles | Pearl Vibes`.replace("Tous les bijoux en perles", "Tous les bijoux"), desc: catOf(s).intro, img: `/partage/${catOf(s).slug}.jpg`, name: "shop", k: s };
+  if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg", name: "atelier" };
+  if (path === "/aide") return { html: aide(), title: "Tailles, livraison et entretien | Pearl Vibes", desc: "Trouver sa taille de baya ou de bracelet, frais de livraison, paiement et entretien des perles.", img: "/partage/accueil.jpg", name: "aide" };
+  return { html: lost(), title: "Page introuvable | Pearl Vibes", desc: D, img: "/partage/accueil.jpg", name: "404" };
+}
