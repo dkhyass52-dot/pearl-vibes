@@ -1,5 +1,5 @@
 /* Garde le site utilisable avec un réseau lent : pages fraîches d'abord, images déjà vues sans les recharger. */
-const V = "pearl-vibes-3";
+const V = "pearl-vibes-4";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

@@ -49,19 +49,17 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   body.pdp-on .tabs{display:none}body.pdp-on .top .only-d{display:grid}
 }
 
-/* premier écran */
-.hero{position:relative;min-height:calc(100svh - var(--tab));overflow:hidden;display:flex;flex-direction:column;padding:88px var(--g) 34px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.hero.grab{cursor:grabbing!important}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.h-front{z-index:2}
-.h-title{position:relative;z-index:1;font-size:min(14vw,22svh);line-height:.86;margin-left:-.03em;text-wrap:initial;letter-spacing:0;font-variant-ligatures:common-ligatures}.h-title .ln{white-space:nowrap}
-.mob{display:none}.h-title .ln:nth-of-type(1),.h-title .ln:nth-of-type(4){display:block}
-.h-slot{flex:1 0 150px}
-.h-foot{position:relative;z-index:3;display:flex;align-items:end;justify-content:space-between;gap:32px}
-.h-foot>p{max-width:430px;font-size:19px;font-weight:500}.h-form{width:min(440px,100%)}.h-form label{display:block;font-weight:650;margin:0 0 8px 18px}
-@media(max-width:800px){.hero{padding:70px var(--g) 18px}.h-title{font-size:min(19.2vw,max(10.6svh,54px));line-height:.87}.mob{display:inline}.h-title .ln:nth-of-type(3),.h-title .ln:nth-of-type(4){display:block}
-  .h-foot{display:contents}.h-foot>p{order:1;position:relative;z-index:3;margin-top:16px;font-size:17.5px;line-height:1.38}.h-slot{order:2;flex:1 0 108px;margin-top:8px}.h-form{order:3;position:relative;z-index:3}.h-form label{margin-bottom:6px}}
-
-@media(max-width:800px) and (max-height:640px){.hero{padding-top:62px;padding-bottom:12px}.h-title{font-size:min(17.4vw,9.8svh)}.h-foot>p{margin-top:12px;font-size:16.5px}.h-slot{flex-basis:92px;margin-top:4px}.pill input{min-height:42px}}
+/* premier écran : le titre et les trois amies ont chacun leur place */
+.hero{position:relative;min-height:calc(100svh - var(--tab));overflow:hidden;display:flex;align-items:center;padding:88px var(--g) 40px}
+.h-tx{position:relative;z-index:1}.h-title{font-size:min(7.1vw,19svh);line-height:.9;margin-left:-.03em;text-wrap:initial;white-space:nowrap}
+.h-tx p{font-size:clamp(18px,1.55vw,23px);line-height:1.4;font-weight:500;max-width:19em;margin:clamp(16px,3.2svh,30px) 0 clamp(18px,3.2svh,30px)}
+.h-go{display:flex;gap:10px}.h-go .btn{gap:0}
+.h-img{position:absolute;right:clamp(0px,1.6vw,40px);bottom:0;width:min(56vw,108svh);height:calc(100% - 84px)}.h-img img{width:100%;height:100%;object-fit:contain;object-position:100% 100%}
+@media(max-width:800px),(max-aspect-ratio:1/1){.hero{flex-direction:column;align-items:stretch;padding:70px 0 0}.h-tx{padding:0 var(--g)}.h-title{font-size:min(16vw,12.5svh,64px + 3vw)}.h-tx p{font-size:clamp(17px,2.6vw,24px);max-width:none;margin:12px 0 14px}
+  .h-img{position:relative;right:auto;width:100%;height:auto;flex:1 0 200px;margin-top:clamp(12px,3vw,30px)}.h-img img{position:absolute;inset:0;object-position:50% 100%}}
+@media(max-width:800px) and (max-height:700px){.hero{padding-top:62px}.h-tx p{margin:9px 0 11px;font-size:16.5px}.h-tx p span{display:none}.h-go .btn{min-height:48px}.h-img{margin-top:8px}.h-img img{height:109%}}
+@media(max-width:380px){.h-go .btn{padding:0 22px}.h-go .btn span{display:none}}
+@media(max-height:500px) and (orientation:landscape){.hero{flex-direction:row;align-items:center;padding:58px var(--g) 10px}.h-tx{padding:0}.h-tx p{display:none}.h-go{margin-top:12px}.h-title{font-size:min(7.1vw,17svh)}.h-tx p{margin:0 0 12px}.h-tx p span,.h-go .btn span{display:none}.h-go .btn{min-height:46px;padding:0 20px}.h-img{position:absolute;right:0;bottom:0;width:52vw;height:calc(100% - 56px);margin:0}.h-img img{height:100%;object-position:100% 100%}}
 
 /* les quatre mondes : le texte et la photo ont chacun leur place, ils ne se touchent jamais */
 .trip{position:relative}.pin{position:relative}

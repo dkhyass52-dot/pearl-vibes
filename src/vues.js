@@ -53,15 +53,12 @@ export function home({ wish = [] } = {}) {
   const feat = COEUR.map(byId).filter(Boolean);
   return `
 <section class="hero w-aubergine" id="hero" data-tone="aubergine">
-  <canvas class="h-back" aria-hidden="true"></canvas>
-  <h1 class="h-title"><span class="ln">On est là </span><span class="ln">pour </span><br class="mob"><span class="ln">enfiler </span><span class="ln">des perles.</span></h1>
-  <canvas class="h-front" aria-hidden="true"></canvas>
-  <div class="h-slot" aria-hidden="true"></div>
-  <div class="h-foot">
-    <p>Bijoux en perles faits main à Cotonou. Commande sur WhatsApp.</p>
-    <form class="h-form" id="nameForm" autocomplete="off"><label for="hName">Votre prénom en perles</label>
-      <span class="pill"><input id="hName" maxlength="12" placeholder="Ex. Ayélé" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">En faire un bijou</button></span></form>
+  <div class="h-tx">
+    <h1 class="h-title">On est là <br>pour enfiler <br>des perles.</h1>
+    <p>Bijoux faits main à Cotonou. <span>Commande sur WhatsApp.</span></p>
+    <div class="h-go"><a class="btn" href="${L("/boutique")}">Voir les bijoux</a><a class="btn line" href="${L("/atelier")}">Composer<span>&nbsp;le mien</span></a></div>
   </div>
+  <div class="h-img"><img src="/img/univers/amies.webp" srcset="/img/univers/amies-m.webp 860w, /img/univers/amies.webp 1546w" sizes="(max-width:800px) 100vw, 56vw" width="1546" height="1395" fetchpriority="high" alt="Trois amies qui rient et portent des bracelets en pierres, des bayas roses et des cauris dans les tresses"></div>
 </section>
 
 <section class="trip" id="collections">
@@ -214,9 +211,9 @@ export function page(path, ctx) { const g = route(path, ctx); g.html = insec(g.h
 function route(path, ctx) {
   const m = path.match(/^\/bijou\/([\w-]+)$/), p = m && byId(m[1]); const D = "Colliers, bracelets, bayas et cauris montés à la main à Cotonou. Commande sur WhatsApp, livraison au Bénin.";
   if (p) return { html: product(p, ctx), title: `${p.name}, ${fmt(p.price)} | Pearl Vibes`, desc: p.desc, img: `/partage/${p.id}.jpg?v=3`, name: "bijou", p };
-  if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Cotonou", desc: D, img: "/partage/accueil.jpg?v=3", name: "accueil" };
+  if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Cotonou", desc: D, img: "/partage/accueil.jpg?v=4", name: "accueil" };
   const s = slugOf[path.slice(1)]; if (s) return { html: shop(s, ctx), title: `${catOf(s).label} en perles | Pearl Vibes`.replace("Tous les bijoux en perles", "Tous les bijoux"), desc: catOf(s).intro, img: `/partage/${catOf(s).slug}.jpg?v=3`, name: "shop", k: s };
-  if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg?v=3", name: "atelier" };
-  if (path === "/aide") return { html: aide(), title: "Tailles, livraison et entretien | Pearl Vibes", desc: "Trouver sa taille de baya ou de bracelet, frais de livraison, paiement et entretien des perles.", img: "/partage/accueil.jpg?v=3", name: "aide" };
-  return { html: lost(), title: "Page introuvable | Pearl Vibes", desc: D, img: "/partage/accueil.jpg?v=3", name: "404" };
+  if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg?v=4", name: "atelier" };
+  if (path === "/aide") return { html: aide(), title: "Tailles, livraison et entretien | Pearl Vibes", desc: "Trouver sa taille de baya ou de bracelet, frais de livraison, paiement et entretien des perles.", img: "/partage/accueil.jpg?v=4", name: "aide" };
+  return { html: lost(), title: "Page introuvable | Pearl Vibes", desc: D, img: "/partage/accueil.jpg?v=4", name: "404" };
 }

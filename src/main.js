@@ -4,7 +4,7 @@ import { LOOK } from "./data/look.js";
 import { L, here, HASH } from "./liens.js";
 import { page, tile, promo, sorted, subsOf, inCat, byId, fmt, esc, waLink, strand, TONES } from "./vues.js";
 import { bead, near, letters } from "./perles.js";
-import { hero, trip } from "./accueil.js";
+import { trip } from "./accueil.js";
 import { atelier, decode } from "./atelier.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,7 +13,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches, app = $("#
 const arr = v => Array.isArray(v) ? v : [];
 let cart = arr(store.get("cart", [])).filter(i => i && (i.custom || byId(i.id))), wish = arr(store.get("wish", [])).filter(byId), co = { zone: "cotonou", gift: false, name: "", place: "", note: "", ...store.get("checkout", {}) };
 if (!SHOP.zones.some(z => z.id === co.zone)) co.zone = "cotonou";
-let clean = [], wanted = null, tt;
+let clean = [], tt;
 
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2800) }
 async function copy(txt, ok = "Copié") { try { await navigator.clipboard.writeText(txt); toast(ok); return true } catch (e) { toast("La copie est bloquée ici. Sélectionnez le texte à la main."); return false } }
@@ -25,8 +25,8 @@ function render(first) {
   if (!(first && app.dataset.path === path)) app.innerHTML = pg.html; else if (wish.length) syncWish();
   app.dataset.path = path; cur = pg; document.title = pg.title; document.body.classList.toggle("pdp-on", pg.name === "bijou");
   $$("[data-nav]").forEach(a => { const n = a.dataset.nav, on = n === path || (n === "/boutique" && (pg.name === "shop" || pg.name === "bijou") && !a.closest(".top")); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") });
-  if (pg.name === "accueil") { clean.push(hero($("#hero"), v => { wanted = v; go("/atelier") }), trip($("#collections"), t => { if (forced !== t) { forced = t; tone() } })) }
-  if ($("#atelier")) { const g = decode(location.hash); clean.push(atelier($("#atelier"), { toast, store, name: wanted, given: g, add: x => { addItem({ ...x, id: "atelier-" + Date.now(), custom: true }, x.opts, 1); openLayer("cart") } })); wanted = null }
+  if (pg.name === "accueil") { clean.push(trip($("#collections"), t => { if (forced !== t) { forced = t; tone() } })) }
+  if ($("#atelier")) { const g = decode(location.hash); clean.push(atelier($("#atelier"), { toast, store, given: g, add: x => { addItem({ ...x, id: "atelier-" + Date.now(), custom: true }, x.opts, 1); openLayer("cart") } })); }
   if (pg.name === "shop") shopPage(pg.k); if (pg.name === "bijou") productPage(pg.p); if (pg.name === "aide") helpPage();
   forced = null; requestAnimationFrame(tone);
 }
