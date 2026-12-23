@@ -50,13 +50,11 @@ export const promo = n => `<a class="promo w-nuit" href="${L("/atelier")}" style
 /* ---------- accueil ---------- */
 /* les huit coups de cœur, dans l'ordre de la mosaïque */
 const COEUR = ["chv-cauris-spirales", "serre-bleu", "pied-trefle", "br-couple", "serre-rose", "baya-rose-poudre", "col-noeud-perle", "baya-nuit-trefles"];
-/* en vedette juste après le premier écran : [bijou, photo, couleur de la case] */
-const VEDETTE = [["chv-trois-metaux", "portrait", "mala"], ["chv-cauris-spirales", "homme", "soleil"], ["chv-volutes", "portrait", "rose"], ["chv-pierres", "portrait", "aubergine"], ["chv-cauris-anneaux", "chignon", "soleil"], ["chv-cauris-anneaux", "vanilles", "mala"]];
 const WORLD = [
+  { k: "cheveux", t: "rose", img: "cheveux", alt: "Femme aux longues tresses ornées de cauris et de spirales dorées", tx: "Spirales, cauris et pierres pour les tresses et les locks, posés en une minute.", cta: "Voir les hair cuffs" },
   { k: "collier", t: "soleil", img: "colliers", alt: "Femme au chignon tressé portant trois colliers de perles nacrées superposés", tx: "Perles nacrées, coquillages, initiales : du plus discret au plus habillé." },
   { k: "bracelet", t: "rose", img: "bracelets", alt: "Femme souriante, bracelets en éclats de pierres et bracelets lilas aux poignets", tx: "Malachite, œil-de-tigre, onyx, lave : aucun n'est identique à l'autre." },
-  { k: "baya", t: "mala", img: "bayas", alt: "Femme en satin vert portant cinq rangs de bayas à la taille", tx: "Cristal, trèfles et lettres, à votre tour de taille et à votre prénom." },
-  { k: "cheveux", t: "aubergine", img: "cheveux", alt: "Femme aux longues tresses ornées de cauris et de spirales dorées", tx: "Spirales, cauris et pierres pour les tresses et les locks, posés en une minute.", cta: "Voir les hair cuffs" }
+  { k: "baya", t: "mala", img: "bayas", alt: "Femme en satin vert portant cinq rangs de bayas à la taille", tx: "Cristal, trèfles et lettres, à votre tour de taille et à votre prénom." }
 ];
 export function home({ wish = [] } = {}) {
   const feat = COEUR.map(byId).filter(Boolean);
@@ -70,16 +68,6 @@ export function home({ wish = [] } = {}) {
   <div class="h-img"><img src="/img/univers/amies.webp" srcset="/img/univers/amies-m.webp 860w, /img/univers/amies.webp 1546w" sizes="(max-width:800px) 100vw, 56vw" width="1546" height="1395" fetchpriority="high" alt="Trois amies qui rient et portent des bracelets en pierres, des bayas roses et des cauris dans les tresses"></div>
 </section>
 
-<section class="vdt" id="hair-cuffs" data-tone="rose">
-  <div class="v-tx w-rose"><h2>Les hair cuffs</h2><p>${CATS.cheveux.intro}</p><div class="v-go"><a class="btn" href="${L("/cheveux")}">Voir les hair cuffs</a><b>${des(minP(inCat("cheveux")))}</b></div></div>
-  <div class="v-row" tabindex="0" role="group" aria-label="Les hair cuffs portés">${VEDETTE.map(([id, v, t]) => { const p = byId(id); return `<a class="v-it w-${t}" href="${L("/bijou/" + id)}"><span class="v-ph">${photo(id + "-" + v, "", "(max-width:800px) 72vw, 25vw")}</span><span class="v-n"><b>${LOOK[id].vues[v]}</b>${p.name}, ${court(p)}</span></a>`; }).join("")}</div>
-</section>
-
-<section class="app-b w-mala" data-tone="mala" data-si-appli hidden>
-  <img src="/icones/appli-512.png" width="190" height="190" alt="" loading="lazy">
-  <div><h2>Installez l'application Pearl Vibes</h2><p>La boutique s'ouvre en un geste, même avec peu de réseau. C'est gratuit.</p><button class="btn" data-install><svg aria-hidden="true"><use href="#i-dl"/></svg>Installer l'application</button></div>
-</section>
-
 <section class="trip" id="collections">
   <div class="pin">${WORLD.map((w, i) => { const l = inCat(w.k), c = CATS[w.k]; return `
     <div class="plan w-${w.t}${c.label.length > 9 ? " long" : ""}" data-i="${i}" data-tone="${w.t}">
@@ -89,6 +77,11 @@ export function home({ wish = [] } = {}) {
     </div>`; }).join("")}
     <i class="b seed" aria-hidden="true" style="--s:0"></i>
   </div>
+</section>
+
+<section class="app-b w-mala" data-tone="mala" data-si-appli hidden>
+  <img src="/icones/appli-512.png" width="190" height="190" alt="" loading="lazy">
+  <div><h2>Installez l'application Pearl Vibes</h2><p>La boutique s'ouvre en un geste, même avec peu de réseau. C'est gratuit.</p><button class="btn" data-install><svg aria-hidden="true"><use href="#i-dl"/></svg>Installer l'application</button></div>
 </section>
 
 <section class="quilt-sec" id="coups-de-coeur" data-tone="blanc">
