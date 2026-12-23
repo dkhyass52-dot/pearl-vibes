@@ -233,7 +233,7 @@ const insec = h => h.replace(/ ([:?!;»])/g, "\u00a0$1").replace(/« /g, "«\u00
 export function page(path, ctx) { const g = route(path, ctx); g.html = insec(g.html); return g }
 function route(path, ctx) {
   const m = path.match(/^\/bijou\/([\w-]+)$/), p = m && byId(m[1]); const D = "Hair cuffs, colliers, bracelets, bayas, chaînes de pied et serre-tête montés à la main à Abomey-Calavi. Commande sur WhatsApp, livraison à Cotonou et partout au Bénin.";
-  if (p) return { html: product(p, ctx), title: `${p.name}, ${prix(p)} | Pearl Vibes`, desc: p.desc, img: `/partage/${p.id}.jpg?v=4`, name: "bijou", p };
+  if (p) return { html: product(p, ctx), title: `${p.name}, ${prix(p)} | Pearl Vibes`, desc: p.desc, img: `/partage/${p.id}.jpg?v=5`, name: "bijou", p };
   if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Abomey-Calavi", desc: D, img: "/partage/accueil.jpg?v=5", name: "accueil" };
   const s = slugOf[path.slice(1)]; if (s) return { html: shop(s, ctx), title: s === "all" ? "Tous les bijoux | Pearl Vibes" : s === "cheveux" ? "Hair cuffs et cauris pour tresses et locks | Pearl Vibes" : s === "tete" ? "Serre-tête en cristal et barrettes | Pearl Vibes" : s === "pied" ? "Chaînes de pied en perles et cristal | Pearl Vibes" : `${catOf(s).label} en perles | Pearl Vibes`, desc: catOf(s).intro, img: `/partage/${catOf(s).slug}.jpg?v=6`, name: "shop", k: s };
   if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg?v=5", name: "atelier" };

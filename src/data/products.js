@@ -110,7 +110,7 @@ const RAW = [
     mat: "Pierre de lave, hématite, onyx, agate orange, quartz irisé", colors: ["#2a2a30", "#4a4d57", "#e0892e"],
     opts: { taille: ["M", "L", "XL"] },
     desc: "Lave, hématite et onyx, réveillés par une touche d'agate orange ou de quartz irisé." },
-  { id: "br-couple", name: "Bracelets de Couple Aimantés", cat: "bracelet", sub: "couple", stock: 8, feat: true, isNew: 6, badges: ["Lot de 2", "Nouveau"],
+  { id: "br-couple", name: "Bracelets de Couple Aimantés", cat: "bracelet", sub: "couple", price: 2500, fixe: true, stock: 8, feat: true, isNew: 6, badges: ["Lot de 2", "Nouveau"],
     mat: "Onyx noir mat, howlite blanche, demi-cœurs aimantés doré et argenté", colors: ["#17171b", "#f4f3f0", "#d8ae55"], opts: { "bracelet noir": ["Noir S", "Noir M", "Noir L"], "bracelet blanc": ["Blanc S", "Blanc M", "Blanc L"] },
     desc: "Un bracelet noir, un bracelet blanc marbré, et un demi-cœur sur chacun. Dès que vos mains se rapprochent, les deux moitiés s'aimantent." },
   { id: "br-set-lagon", name: "Set Bleu Lagon & Charms", cat: "bracelet", sub: "charms", stock: 8, isNew: 2, badges: ["Lot de 4"],
