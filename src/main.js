@@ -163,6 +163,6 @@ $("#num").onclick = () => copy(SHOP.whatsappDisplay, "Numéro copié");
 
 /* anciens liens (#bayas, #faq…) → nouvelles pages */
 if (!HASH) { const h = location.hash.slice(1), o = { bayas: "/bayas", colliers: "/colliers", bracelets: "/bracelets", boutique: "/boutique", tailles: "/aide", faq: "/aide", atelier: "/atelier" }[h]; if (o && here() === "/") history.replaceState({ k: 0 }, "", o); else history.replaceState({ k: 0 }, "") }
-app2 = appli({ store, openLayer, toast, copy }); addEventListener("offline", () => toast("Pas de connexion : les pages déjà vues restent ouvertes"));
+app2 = appli({ store, openLayer, toast, copy }); addEventListener("offline", () => toast(app2.sansReseau() ? "Pas de connexion : vous pouvez continuer à regarder les bijoux" : "Pas de connexion : les pages déjà vues restent ouvertes"));
 gone = here(); counts(); render(true);
 if (!HASH && import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));

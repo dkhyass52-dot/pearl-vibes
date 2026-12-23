@@ -25,3 +25,4 @@ Vercel fait `npm run build` tout seul à chaque `git push`.
 2. Mettre la deuxième photo au même endroit : `mon-bijou-2.webp` et `mon-bijou-2-s.webp`.
 3. Ajouter ses lignes dans `src/data/products.js` et `src/data/look.js`.
 4. Pour l'aperçu WhatsApp : `public/partage/mon-bijou.jpg` (1200 × 630).
+5. Pour l'application sans connexion : les mêmes photos dans `public/img/hors/`, en 1000 px de large (`mon-bijou.webp`, `mon-bijou-2.webp`). Sans elles, l'application garde les petites photos `-s`.

@@ -81,7 +81,7 @@ export function home({ wish = [] } = {}) {
 
 <section class="app-b w-mala" data-tone="mala" data-si-appli hidden>
   <img src="/icones/appli-512.png" width="190" height="190" alt="" loading="lazy">
-  <div><h2>Installez l'application Pearl Vibes</h2><p>La boutique s'ouvre en un geste, même avec peu de réseau. C'est gratuit.</p><button class="btn" data-install><svg aria-hidden="true"><use href="#i-dl"/></svg>Installer l'application</button></div>
+  <div><h2>Installez l'application Pearl Vibes</h2><p>La boutique s'ouvre en un geste, et les bijoux se regardent même sans forfait. C'est gratuit.</p><button class="btn" data-install><svg aria-hidden="true"><use href="#i-dl"/></svg>Installer l'application</button></div>
 </section>
 
 <section class="quilt-sec" id="coups-de-coeur" data-tone="blanc">
@@ -195,9 +195,10 @@ export const installer = () => `
 <section class="ins w-aubergine" data-tone="aubergine">
   <img src="/icones/appli-512.png" width="180" height="180" alt="L'icône de l'application Pearl Vibes">
   <h1>L'application Pearl Vibes</h1>
-  <p>La boutique s'ouvre en un geste. C'est gratuit.</p>
+  <p>La boutique s'ouvre en un geste, et les bijoux se regardent même sans forfait. C'est gratuit.</p>
 </section>
 <section class="ins-b" data-tone="blanc"><div id="instPage"><ol class="in-l"><li><span>Ouvrez le menu <b>⋮</b> de votre navigateur.</span></li><li><span>Choisissez <b>Installer l'application</b> ou <b>Sur l'écran d'accueil</b>.</span></li><li><span>Confirmez.</span></li></ol></div>
+  <p class="in-n" data-hors-appli>Ouvrez ensuite l'application une fois avec internet : les photos se téléchargent une seule fois, environ ${SHOP.photosMo} Mo. Après, vous regardez tous les bijoux sans forfait.</p>
   <a class="btn line" href="${L("/boutique")}">Voir les bijoux</a></section>`;
 
 /* ---------- aide ---------- */
@@ -209,6 +210,7 @@ const FAQ = [
   ["Puis-je faire écrire un prénom ?", "Oui, sur les bijoux qui ont une case « Prénom ou message » et dans l'Atelier. Les lettres disponibles vont de A à Z, sans accent, avec les chiffres."],
   ["Combien de temps pour une pièce sur mesure ?", "Comptez 48 à 72 h pour une création de l'Atelier. Nous vous envoyons une photo de la pièce terminée avant l'expédition."],
   ["Comment entretenir mes perles ?", "Mettez votre parfum avant vos bijoux, jamais après. Essuyez les perles nacrées avec un chiffon doux et rangez chaque pièce à plat dans sa pochette. Les bayas en coton ciré supportent la douche : laissez-les sécher à l'air libre."],
+  ["Puis-je regarder les bijoux sans forfait ?", `Oui, avec l'application. Installez-la, puis ouvrez-la une fois avec internet : les photos se téléchargent une seule fois, environ ${SHOP.photosMo} Mo. Ensuite, tous les bijoux s'ouvrent sans connexion. Il faut internet pour envoyer votre commande et pour voir les nouveautés.`],
   ["Livrez-vous hors du Bénin ?", "Oui, au Togo, au Nigeria, en Côte d'Ivoire et en Europe, sur devis selon le poids du colis. Choisissez « Hors Bénin » dans le panier."]
 ];
 export function aide() {

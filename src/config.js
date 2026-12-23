@@ -11,6 +11,7 @@ export const SHOP = {
   whatsapp: "2290194758004",          // ← numéro WhatsApp de la boutique (format international, sans + ni espaces)
   site: "https://pearl-vibes.vercel.app",   // ← adresse du site (à changer si vous prenez un nom de domaine)
   whatsappDisplay: "+229 01 94 75 80 04",
+  photosMo: 9, /* poids des photos gardées dans l'application, écrit sur la page d'installation */
   giftWrap: 2000,
   zones: [
     {id:"cotonou", label:"Cotonou", fee:1000},
