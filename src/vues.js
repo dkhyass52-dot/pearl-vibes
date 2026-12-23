@@ -12,7 +12,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<":
 export const byId = id => P.find(p => p.id === id);
 export const inCat = k => k === "all" ? P : P.filter(p => p.cat === k);
 export const waLink = t => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(t);
-export const ALL = { slug: "boutique", label: "Tous les bijoux", single: "Bijou", tone: "aubergine", intro: "Colliers, bracelets, bayas et cauris : toute la collection, montée à la main à Cotonou." };
+export const ALL = { slug: "boutique", label: "Tous les bijoux", single: "Bijou", tone: "aubergine", intro: "Colliers, bracelets, bayas et cauris : toute la collection, montée à la main à Abomey-Calavi." };
 export const TONES = { collier: "soleil", bracelet: "rose", baya: "mala", cheveux: "aubergine" };
 export const catOf = k => k === "all" ? ALL : { ...CATS[k], tone: TONES[k] };
 export const slugOf = Object.fromEntries([...Object.entries(CATS).map(([k, c]) => [c.slug, k]), ["boutique", "all"]]);
@@ -55,7 +55,7 @@ export function home({ wish = [] } = {}) {
 <section class="hero w-aubergine" id="hero" data-tone="aubergine">
   <div class="h-tx">
     <h1 class="h-title">On est là <br>pour enfiler <br>des perles.</h1>
-    <p>Bijoux faits main à Cotonou. <span>Commande sur WhatsApp.</span></p>
+    <p>Bijoux faits main à <i class="nb">Abomey-Calavi.</i> <span>Commande sur WhatsApp.</span></p>
     <div class="h-go"><a class="btn" href="${L("/boutique")}">Voir les bijoux</a><a class="btn line" href="${L("/atelier")}">Composer<span>&nbsp;le mien</span></a></div>
   </div>
   <div class="h-img"><img src="/img/univers/amies.webp" srcset="/img/univers/amies-m.webp 860w, /img/univers/amies.webp 1546w" sizes="(max-width:800px) 100vw, 56vw" width="1546" height="1395" fetchpriority="high" alt="Trois amies qui rient et portent des bracelets en pierres, des bayas roses et des cauris dans les tresses"></div>
@@ -85,7 +85,7 @@ ${atelier()}
       <ol class="steps">
         <li>${bead(0)}<div><b>Choisissez vos pièces</b><p>Taille, couleur, prénom ou message : tout se règle sur la page du bijou.</p></div></li>
         <li>${bead(3)}<div><b>Touchez « Commander sur WhatsApp »</b><p>Le message est déjà rempli, avec le détail et le total. Vous n'avez qu'à l'envoyer.</p></div></li>
-        <li>${bead(10)}<div><b>On confirme et on livre</b><p>Paiement à la livraison à Cotonou et Calavi, ou par Mobile Money pour les autres villes.</p></div></li>
+        <li>${bead(10)}<div><b>On confirme et on livre</b><p>Paiement à la livraison à Abomey-Calavi et Cotonou, ou par Mobile Money pour les autres villes.</p></div></li>
       </ol></div>
     <figure class="chat"><div class="bub">${esc(`Bonjour Pearl Vibes ✨\nJe souhaite commander :\n\n1. Set Onyx & Or (82 cm, « AYABA ») × 1 = ${fmt(12500)}\n2. Collier Initiale (Ivoire, 40 cm) × 1 = ${fmt(5000)}\n\nLivraison (Cotonou) : ${fmt(1000)}\nTotal : ${fmt(18500)}`)}<span>14:32</span></div><figcaption>Exemple de message</figcaption></figure>
   </div>
@@ -93,7 +93,7 @@ ${atelier()}
 
 <section class="story w-blanc" id="histoire" data-tone="blanc">
   <div class="st-img">${photo("histoire", "", "(max-width:800px) 100vw, 50vw")}</div>
-  <div class="st-tx"><h2>Montées une à une, à Cotonou</h2>
+  <div class="st-tx"><h2>Montées une à une, <i class="nb">à Abomey-Calavi</i></h2>
     <p>Nous choisissons le cristal, les perles nacrées et les pierres naturelles pour leur éclat et leur solidité. Les bayas sont montées sur coton ciré ou avec un fermoir amovible, les colliers et les bracelets sur fil gainé, avec un nœud discret toutes les dix perles.</p>
     <p>Un prénom à faire écrire, une taille à ajuster, une couleur introuvable ? Écrivez-nous, nous répondons dans la journée.</p>
     <p class="row"><a class="btn wa" data-ask href="${waLink(`Bonjour ${SHOP.name}, j'ai une question sur vos bijoux.`)}" target="_blank" rel="noopener">${ic("wa")}Écrire sur WhatsApp</a><a class="btn line" href="${L("/aide")}">Tailles, livraison, entretien</a></p></div>
@@ -182,7 +182,7 @@ export function product(p, { wish = [] } = {}) {
 /* ---------- aide ---------- */
 const FAQ = [
   ["Comment se passe la commande ?", "Ajoutez vos pièces au panier, indiquez votre nom et votre quartier, puis touchez « Commander sur WhatsApp ». Votre panier s'écrit dans un message. Nous confirmons avec vous la disponibilité, le délai et le paiement."],
-  ["Quels moyens de paiement acceptez-vous ?", "Paiement à la livraison en espèces à Cotonou et Calavi, ou par MTN Mobile Money et Moov Money pour les autres villes."],
+  ["Quels moyens de paiement acceptez-vous ?", "Paiement à la livraison en espèces à Abomey-Calavi et Cotonou, ou par MTN Mobile Money et Moov Money pour les autres villes."],
   ["Puis-je faire écrire un prénom ?", "Oui, sur les bijoux qui ont une case « Prénom ou message » et dans l'Atelier. Les lettres disponibles vont de A à Z, sans accent, avec les chiffres."],
   ["Combien de temps pour une pièce sur mesure ?", "Comptez 48 à 72 h pour une création de l'Atelier. Nous vous envoyons une photo de la pièce terminée avant l'expédition."],
   ["Comment entretenir mes perles ?", "Mettez votre parfum avant vos bijoux, jamais après. Essuyez les perles nacrées avec un chiffon doux et rangez chaque pièce à plat dans sa pochette. Les bayas en coton ciré supportent la douche : laissez-les sécher à l'air libre."],
@@ -209,11 +209,11 @@ export const lost = () => `<section class="cat-head w-aubergine" data-tone="aube
 const insec = h => h.replace(/ ([:?!;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 export function page(path, ctx) { const g = route(path, ctx); g.html = insec(g.html); return g }
 function route(path, ctx) {
-  const m = path.match(/^\/bijou\/([\w-]+)$/), p = m && byId(m[1]); const D = "Colliers, bracelets, bayas et cauris montés à la main à Cotonou. Commande sur WhatsApp, livraison au Bénin.";
+  const m = path.match(/^\/bijou\/([\w-]+)$/), p = m && byId(m[1]); const D = "Colliers, bracelets, bayas et cauris montés à la main à Abomey-Calavi. Commande sur WhatsApp, livraison à Cotonou et partout au Bénin.";
   if (p) return { html: product(p, ctx), title: `${p.name}, ${fmt(p.price)} | Pearl Vibes`, desc: p.desc, img: `/partage/${p.id}.jpg?v=3`, name: "bijou", p };
-  if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Cotonou", desc: D, img: "/partage/accueil.jpg?v=4", name: "accueil" };
+  if (path === "/") return { html: home(ctx), title: "Pearl Vibes | Bijoux en perles à Abomey-Calavi", desc: D, img: "/partage/accueil.jpg?v=5", name: "accueil" };
   const s = slugOf[path.slice(1)]; if (s) return { html: shop(s, ctx), title: `${catOf(s).label} en perles | Pearl Vibes`.replace("Tous les bijoux en perles", "Tous les bijoux"), desc: catOf(s).intro, img: `/partage/${catOf(s).slug}.jpg?v=3`, name: "shop", k: s };
-  if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg?v=4", name: "atelier" };
-  if (path === "/aide") return { html: aide(), title: "Tailles, livraison et entretien | Pearl Vibes", desc: "Trouver sa taille de baya ou de bracelet, frais de livraison, paiement et entretien des perles.", img: "/partage/accueil.jpg?v=4", name: "aide" };
-  return { html: lost(), title: "Page introuvable | Pearl Vibes", desc: D, img: "/partage/accueil.jpg?v=4", name: "404" };
+  if (path === "/atelier") return { html: atelier(true), title: "L'Atelier : composez votre bijou | Pearl Vibes", desc: "Choisissez vos perles une à une, ajoutez votre prénom, et commandez sur WhatsApp.", img: "/partage/accueil.jpg?v=5", name: "atelier" };
+  if (path === "/aide") return { html: aide(), title: "Tailles, livraison et entretien | Pearl Vibes", desc: "Trouver sa taille de baya ou de bracelet, frais de livraison, paiement et entretien des perles.", img: "/partage/accueil.jpg?v=5", name: "aide" };
+  return { html: lost(), title: "Page introuvable | Pearl Vibes", desc: D, img: "/partage/accueil.jpg?v=5", name: "404" };
 }
