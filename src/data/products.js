@@ -1,6 +1,6 @@
 /* ==========================================================================
    CATALOGUE PEARL VIBES
-   - Chaque produit a une photo : public/img/<id>.webp (portrait 4:5 conseillé)
+   - Chaque produit a une photo : public/img/photos/<id>.webp (portrait 4:5 conseillé)
    - cat : "collier" | "bracelet" | "baya" | "cheveux"
    - sub : sous-catégorie (voir SUBS plus bas)
    - stock <= 3 affiche « Plus que X en stock » et classe la pièce en « Séries limitées »

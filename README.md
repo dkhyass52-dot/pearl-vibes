@@ -21,7 +21,7 @@ Vercel fait `npm run build` tout seul à chaque `git push`.
 | Couleurs et mise en page | `src/styles/main.css` |
 
 ## Ajouter un bijou
-1. Mettre la photo dans `public/img/` : `mon-bijou.webp` (1100 px de large) et `mon-bijou-s.webp` (560 px), format 4:5.
-2. Si le bijou est détouré : `public/img/cut/mon-bijou.webp` et `mon-bijou-s.webp`, fond transparent.
+1. Mettre le gros plan dans `public/img/photos/` : `mon-bijou.webp` (1100 px de large) et `mon-bijou-s.webp` (560 px), format 4:5.
+2. Mettre la deuxième photo au même endroit : `mon-bijou-2.webp` et `mon-bijou-2-s.webp`.
 3. Ajouter ses lignes dans `src/data/products.js` et `src/data/look.js`.
 4. Pour l'aperçu WhatsApp : `public/partage/mon-bijou.jpg` (1200 × 630).

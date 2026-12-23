@@ -24,7 +24,7 @@ function sprite(s, px) {
 }
 let soft; function blur() {
   if (soft) return soft; soft = document.createElement("canvas"); soft.width = soft.height = 64; const x = soft.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(20,0,8,1)"); g.addColorStop(.45, "rgba(20,0,8,.62)"); g.addColorStop(1, "rgba(20,0,8,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return soft;
+  g.addColorStop(0, "rgba(14,0,24,1)"); g.addColorStop(.45, "rgba(14,0,24,.62)"); g.addColorStop(1, "rgba(14,0,24,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return soft;
 }
 export function shadow(ctx, x, y, r, a = .34) { ctx.globalAlpha = a; const R = r * 1.32; ctx.drawImage(blur(), x + r * .34 - R, y + r * .62 - R, R * 2, R * 2); ctx.globalAlpha = 1 }
 /* ombre de contact entre deux perles voisines */

@@ -34,7 +34,7 @@ const key = () => history.state && history.state.k; const pos = {}; history.scro
 function show(y = 0, jewel) {
   closeAll(true); const f = () => { render(); scrollTo(0, y) };
   if (!document.startViewTransition || still) return f();
-  if (jewel) jewel.style.viewTransitionName = "bijou"; const t = document.startViewTransition(() => { f(); const j = jewel && $(".sl.cut img"); if (j) j.style.viewTransitionName = "bijou" }); t.finished.finally(() => { const j = $(".sl.cut img"); if (j) j.style.viewTransitionName = "" });
+  if (jewel) jewel.style.viewTransitionName = "bijou"; const t = document.startViewTransition(() => { f(); const j = jewel && $(".sl img"); if (j) j.style.viewTransitionName = "bijou" }); t.finished.finally(() => { const j = $(".sl img"); if (j) j.style.viewTransitionName = "" });
 }
 function go(p, jewel) { pos[key()] = scrollY; if (HASH) { wantJewel = jewel; if (location.hash === L(p)) show(0); else location.hash = L(p).slice(1); return } history.pushState({ k: Date.now() }, "", p); show(0, jewel) }
 let wantJewel = null, gone = here();
@@ -43,18 +43,20 @@ if (HASH) addEventListener("hashchange", () => { show(0, wantJewel); wantJewel =
 document.addEventListener("click", e => {
   const a = e.target.closest("a[href]"); if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; const h = a.getAttribute("href");
   if (HASH ? h[0] !== "#" : h[0] !== "/" || h.includes(".")) return; e.preventDefault();
-  const p = HASH ? null : h, im = a.closest(".tile") && $(".t-img img", a);
+  const p = HASH ? null : h, im = a.closest(".tile") && $(".t-ph img", a);
   if (HASH) { wantJewel = im; if (location.hash === h) show(0); else location.hash = h.slice(1); return }
   if (p === here()) { closeAll(true); scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return } go(p, im); gone = here();
 });
 
+if (matchMedia("(hover:hover)").matches) document.addEventListener("pointerover", e => { const i = e.target.closest && e.target.closest(".tile"), m = i && $(".t-2[data-src]", i); if (m) { m.src = m.dataset.src; m.removeAttribute("data-src"); m.decode().then(() => m.classList.add("ok"), () => 0) } });
+
 /* la barre du haut prend la couleur de ce qui passe dessous */
-let forced = null, traf = 0; const HEX = { grenade: "#b10c43", soleil: "#f9bb0c", rose: "#ffc4d2", mala: "#005a43", nuit: "#22060f", blanc: "#fff", photo: "#fff" }, light = t => ["soleil", "rose", "blanc", "photo"].includes(t);
+let forced = null, traf = 0; const HEX = { aubergine: "#43185c", soleil: "#f9bb0c", rose: "#ffc4d2", mala: "#005a43", nuit: "#1a0a26", blanc: "#fff", photo: "#fff" }, light = t => ["soleil", "rose", "blanc", "photo"].includes(t);
 function tone() {
   traf = 0; const top = $("#top"); let t = "blanc", clear = false; for (const s of $$("#app [data-tone], #foot")) { if (s.classList.contains("plan")) continue; const r = s.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34 && r.width > innerWidth * .3) { t = s.dataset.tone; clear = s.id === "hero" && scrollY < 8; } }
   const tr = $("#collections.on"); if (tr) { const r = tr.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34) { t = forced || "soleil"; clear = r.bottom >= innerHeight - 4 } } else { const p = $$(".plan").find(p => { const r = p.getBoundingClientRect(); return r.top <= 34 && r.bottom > 34 }); if (p) t = p.dataset.tone }
   if (cur && cur.name === "bijou" && innerWidth > 800 && t !== "blanc") { const g = $(".pd-gal").getBoundingClientRect(); if (g.bottom > 34) { clear = true } }
-  top.style.background = clear ? "transparent" : HEX[t]; top.style.setProperty("--top", light(t) ? "#22060f" : "#fff"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
+  top.style.background = clear ? "transparent" : HEX[t]; top.style.setProperty("--top", light(t) ? "#1a0a26" : "#fff"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
 }
 addEventListener("scroll", () => { if (!traf) traf = requestAnimationFrame(tone) }, { passive: true }); addEventListener("resize", tone);
 
@@ -102,7 +104,7 @@ document.addEventListener("click", e => {
 });
 
 /* ================= panier ================= */
-const pic = (id) => { const k = LOOK[id] || {}, p = byId(id); return `<span class="it-i w-${k.tone || TONES[p.cat]} ${k.cut ? "c" : ""}"><img src="/img/${k.cut ? "cut/" : ""}${id}-s.webp" alt=""></span>` };
+const pic = (id) => `<span class="it-i w-${(LOOK[id] || {}).tone || TONES[byId(id).cat]}"><img src="/img/photos/${id}-s.webp" alt=""></span>`;
 const save = () => store.set("cart", cart), optStr = o => Object.values(o || {}).join(", ");
 function addItem(p, opts, qty, from) {
   const k = p.id + "|" + JSON.stringify(opts), ex = cart.find(i => i.key === k); if (ex) ex.qty += qty; else cart.push({ key: k, id: p.id, name: p.name, price: p.price, img: p.img || "", custom: !!p.custom, opts, qty, detail: p.detail || "", code: p.code || "" });
@@ -123,7 +125,7 @@ function message() {
 }
 function filLivraison(sub) { const n = 20, k = Math.min(n, Math.floor(sub / SHOP.freeShipping * n)), left = SHOP.freeShipping - sub, col = cart.flatMap(i => { const p = byId(i.id); return p ? p.colors.map(near) : [0, 3] }); return `<div class="fil"><p>${left > 0 ? `Encore <b>${fmt(left)}</b> et la livraison est offerte` : `<b>Votre fil est complet, la livraison est offerte</b>`}</p><div>${Array.from({ length: n }, (_, i) => i < k ? bead(col[i % col.length] ?? 0) : `<i class="b o"></i>`).join("")}</div></div>` }
 function drawCart() {
-  const b = $("#cartB"), f = $("#cartF"); if (!cart.length) { f.hidden = true; b.innerHTML = `<div class="d-e"><span class="strand">${[0, 0, 3, 0, 0].map(s => bead(s)).join("")}</span><p>Rien sur le fil pour l'instant.</p><a class="btn" style="--on:var(--grenade)" href="${L("/boutique")}">Voir les bijoux</a></div>`; return }
+  const b = $("#cartB"), f = $("#cartF"); if (!cart.length) { f.hidden = true; b.innerHTML = `<div class="d-e"><span class="strand">${[0, 0, 3, 0, 0].map(s => bead(s)).join("")}</span><p>Rien sur le fil pour l'instant.</p><a class="btn" style="--on:var(--aubergine)" href="${L("/boutique")}">Voir les bijoux</a></div>`; return }
   f.hidden = false; const T = totals();
   b.innerHTML = filLivraison(T.sub) + cart.map((i, n) => `<div class="it">${i.custom ? `<span class="it-i"><img src="${esc(i.img)}" alt=""></span>` : pic(i.id)}<div><b>${esc(i.name)}</b><small>${esc(optStr(i.opts))}${i.detail ? "<br>" + esc(i.detail) : ""}</small><span class="qty"><button data-q="${n}" data-d="-1" aria-label="Une de moins">−</button><span>${i.qty}</span><button data-q="${n}" data-d="1" aria-label="Une de plus">+</button></span></div><div class="it-r"><span>${fmt(i.price * i.qty)}</span><button data-rm="${n}">Retirer</button></div></div>`).join("") + `
   <form class="d-form" autocomplete="on" onsubmit="return false">
@@ -142,11 +144,11 @@ function drawCart() {
 const keep = () => store.set("checkout", co);
 function sumUp() { const T = totals(); $("#sum").innerHTML = `<div><span>Sous-total</span><span>${fmt(T.sub)}</span></div>${co.gift ? `<div><span>Écrin cadeau</span><span>${fmt(T.gift)}</span></div>` : ""}<div><span>Livraison</span><span>${T.ship === null ? "Sur devis" : T.ship === 0 ? (T.z.id === "retrait" ? "Retrait" : "Offerte") : fmt(T.ship)}</span></div><div class="tot"><span>Total</span><b>${fmt(T.total)}</b></div>`; const m = message(); $("#msg").textContent = m; $("#wa").href = waLink(m) }
 $("#cartB").addEventListener("click", e => { const q = e.target.closest("[data-q]"), r = e.target.closest("[data-rm]"); if (!q && !r) return; const y = $("#cartB").scrollTop; if (q) { const i = cart[+q.dataset.q]; i.qty += +q.dataset.d; if (i.qty < 1) cart.splice(+q.dataset.q, 1) } else cart.splice(+r.dataset.rm, 1); save(); counts(); drawCart(); $("#cartB").scrollTop = y });
-function drawWish() { $("#wishB").innerHTML = wish.length ? wish.map(id => { const p = byId(id); return `<div class="it">${pic(id)}<div><a href="${L("/bijou/" + id)}"><b>${p.name}</b></a><small>${fmt(p.price)}</small></div><div class="it-r"><button data-wish="${id}">Retirer</button></div></div>` }).join("") : `<div class="d-e"><p>Touchez le cœur d'un bijou pour le garder ici.</p><a class="btn" style="--on:var(--grenade)" href="${L("/boutique")}">Voir les bijoux</a></div>` }
+function drawWish() { $("#wishB").innerHTML = wish.length ? wish.map(id => { const p = byId(id); return `<div class="it">${pic(id)}<div><a href="${L("/bijou/" + id)}"><b>${p.name}</b></a><small>${fmt(p.price)}</small></div><div class="it-r"><button data-wish="${id}">Retirer</button></div></div>` }).join("") : `<div class="d-e"><p>Touchez le cœur d'un bijou pour le garder ici.</p><a class="btn" style="--on:var(--aubergine)" href="${L("/boutique")}">Voir les bijoux</a></div>` }
 
 /* ================= recherche ================= */
 const words = P.map(p => norm(`${p.name} ${p.mat} ${p.desc} ${p.cat} ${p.badges.join(" ")}`));
-function drawSearch() { const q = norm($("#sQ").value.trim()).split(/\s+/).filter(Boolean), l = q.length ? P.filter((p, i) => q.every(w => words[i].includes(w.replace(/s$/, "")))) : P.filter(p => p.isNew).sort((a, b) => b.isNew - a.isNew).slice(0, 6); $("#searchB").innerHTML = l.length ? l.map(p => `<a class="s-r" href="${L("/bijou/" + p.id)}">${pic(p.id)}<b>${p.name}</b><span>${fmt(p.price)}</span></a>`).join("") : `<div class="d-e"><p>Rien pour « ${esc($("#sQ").value.trim())} ».</p><a class="btn" style="--on:var(--grenade)" href="${L("/atelier")}">Le composer dans l'Atelier</a></div>` }
+function drawSearch() { const q = norm($("#sQ").value.trim()).split(/\s+/).filter(Boolean), l = q.length ? P.filter((p, i) => q.every(w => words[i].includes(w.replace(/s$/, "")))) : P.filter(p => p.isNew).sort((a, b) => b.isNew - a.isNew).slice(0, 6); $("#searchB").innerHTML = l.length ? l.map(p => `<a class="s-r" href="${L("/bijou/" + p.id)}">${pic(p.id)}<b>${p.name}</b><span>${fmt(p.price)}</span></a>`).join("") : `<div class="d-e"><p>Rien pour « ${esc($("#sQ").value.trim())} ».</p><a class="btn" style="--on:var(--aubergine)" href="${L("/atelier")}">Le composer dans l'Atelier</a></div>` }
 $("#sQ").addEventListener("input", drawSearch); $("#sF").addEventListener("submit", e => { e.preventDefault(); $("#sQ").blur() });
 
 /* ================= tiroirs ================= */

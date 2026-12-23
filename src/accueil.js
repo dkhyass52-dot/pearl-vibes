@@ -44,7 +44,7 @@ export function hero(root, onName) {
 /* ---- les trois mondes ---- */
 export function trip(root, onTone) {
   if (still()) return () => {};
-  root.classList.add("on"); const pin = root.querySelector(".pin"), plans = [...root.querySelectorAll(".plan")], objs = plans.map(p => p.querySelector(".p-obj")), seed = root.querySelector(".seed"); const kinds = [NACRE, ROSEE, 10, 4]; let raf = 0;
+  root.classList.add("on"); const pin = root.querySelector(".pin"), plans = [...root.querySelectorAll(".plan")], objs = plans.map(p => p.querySelector(".p-obj")), seed = root.querySelector(".seed"); const kinds = [NACRE, ROSEE, 10, OR]; let raf = 0;
   const cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x * (3 - 2 * x), out = x => 1 - (1 - x) ** 3;
   function run() {
     raf = 0; const r = root.getBoundingClientRect(), H = pin.clientHeight, W = pin.clientWidth; if (r.bottom < -50 || r.top > innerHeight + 50) return;

@@ -35,8 +35,8 @@ export function atelier(root, { toast, add, store, name, given }) {
     for (const f of falls) { f.vy += .7; f.x += f.vx; f.y += f.vy; draw(c, f.s, f.x, f.y, f.r, dpr, f.ch, 0) } falls = falls.filter(f => f.y < W + 60); if (falls.length) mv = 9;
     const C = W / 2, k = KIND[S.kind]; c.textAlign = "center"; c.fillStyle = "#fff"; const f = W * (S.kind === "collier" ? .085 : .1);
     const small = S.beads.length && S.beads[0].r < 9.5 && S.beads.length > 6; if (small) loupe(C, C - W * (S.kind === "collier" ? .06 : .03));
-    if (S.beads.length) { c.font = `400 ${f}px "Rozha One",serif`; if (!small) c.fillText(k.label, C, C + (S.kind === "collier" ? -W * .06 : 0)); c.font = `600 ${Math.max(15, W * .031)}px "Hanken Grotesk",sans-serif`; c.fillStyle = "#e7c3ce"; const n = S.beads.length; c.fillText(`${String(S.len).replace(".", ",")} cm, ${n} perle${n > 1 ? "s" : ""}`, C, C + (S.kind === "collier" ? -W * .06 : 0) + Math.max(small ? 34 : 23, W * (small ? .1 : .056))) }
-    else { c.font = `400 ${W * .082}px "Rozha One",serif`; c.fillText("Votre fil est prêt", C, C); c.font = `500 ${Math.max(15, W * .031)}px "Hanken Grotesk",sans-serif`; c.fillStyle = "#e7c3ce"; c.fillText("Choisissez une première perle", C, C + Math.max(24, W * .06)) }
+    if (S.beads.length) { c.font = `400 ${f}px "Rozha One",serif`; if (!small) c.fillText(k.label, C, C + (S.kind === "collier" ? -W * .06 : 0)); c.font = `600 ${Math.max(15, W * .031)}px "Hanken Grotesk",sans-serif`; c.fillStyle = "#dcc9e6"; const n = S.beads.length; c.fillText(`${String(S.len).replace(".", ",")} cm, ${n} perle${n > 1 ? "s" : ""}`, C, C + (S.kind === "collier" ? -W * .06 : 0) + Math.max(small ? 34 : 23, W * (small ? .1 : .056))) }
+    else { c.font = `400 ${W * .082}px "Rozha One",serif`; c.fillText("Votre fil est prêt", C, C); c.font = `500 ${Math.max(15, W * .031)}px "Hanken Grotesk",sans-serif`; c.fillStyle = "#dcc9e6"; c.fillText("Choisissez une première perle", C, C + Math.max(24, W * .06)) }
     return mv;
   }
   function loupe(x0, y0) {
@@ -70,7 +70,7 @@ export function atelier(root, { toast, add, store, name, given }) {
   $("#atAdd").onclick = () => {
     if (S.beads.length < 5) { toast("Ajoutez au moins 5 perles à votre création."); return }
     const n = {}; let word = S.beads.map(b => b.ch || " ").join("").trim().replace(/ +/g, " "); S.beads.forEach(b => { const k = info(b).name.toLowerCase(); n[k] = (n[k] || 0) + 1 });
-    const t = document.createElement("canvas"); t.width = t.height = 240; const x = t.getContext("2d"); x.fillStyle = "#22060f"; x.fillRect(0, 0, 240, 240); S.beads.forEach(b => { b.u = b.t; b.k = 1 }); frame(); x.imageSmoothingQuality = "high"; x.drawImage(cv, 0, 0, 240, 240);
+    const t = document.createElement("canvas"); t.width = t.height = 240; const x = t.getContext("2d"); x.fillStyle = "#1a0a26"; x.fillRect(0, 0, 240, 240); S.beads.forEach(b => { b.u = b.t; b.k = 1 }); frame(); x.imageSmoothingQuality = "high"; x.drawImage(cv, 0, 0, 240, 240);
     add({ name: `${KIND[S.kind].label} de l'Atelier`, price: price(), img: t.toDataURL("image/jpeg", .82), opts: { longueur: String(S.len).replace(".", ",") + " cm", ...(word ? { message: `«\u00a0${word}\u00a0»` } : {}) }, detail: Object.entries(n).map(([k, v]) => `${v} × ${k}`).join(", "), code: encode(S) });
   };
   const ro = new ResizeObserver(() => { const w = $("#stage").clientWidth; if (!w || w === W) return; W = w; dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(W * dpr); shape(); layout(true); wake() });
