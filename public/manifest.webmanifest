@@ -1,4 +1,5 @@
 {
+ "id": "/",
  "name": "Pearl Vibes",
  "short_name": "Pearl Vibes",
  "description": "Bijoux en perles montés à la main à Abomey-Calavi",
@@ -10,17 +11,17 @@
  "theme_color": "#43185c",
  "icons": [
   {
-   "src": "/icones/icone-192.png",
+   "src": "/icones/appli-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "/icones/icone-512.png",
+   "src": "/icones/appli-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "/icones/icone-512.png",
+   "src": "/icones/appli-masque-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
@@ -28,12 +29,67 @@
  ],
  "shortcuts": [
   {
-   "name": "L'Atelier",
-   "url": "/atelier"
+   "name": "Composer un bijou",
+   "url": "/atelier",
+   "icons": [
+    {
+     "src": "/icones/icone-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
   },
   {
    "name": "Tous les bijoux",
-   "url": "/boutique"
+   "url": "/boutique",
+   "icons": [
+    {
+     "src": "/icones/appli-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "categories": [
+  "shopping",
+  "lifestyle"
+ ],
+ "screenshots": [
+  {
+   "src": "/icones/ecran-1.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Accueil"
+  },
+  {
+   "src": "/icones/ecran-2.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Tous les bijoux"
+  },
+  {
+   "src": "/icones/ecran-3.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Un bijou"
+  },
+  {
+   "src": "/icones/ecran-4.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "L'Atelier"
+  },
+  {
+   "src": "/icones/ecran-large.jpg",
+   "sizes": "1280x800",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Pearl Vibes sur ordinateur"
   }
  ]
 }

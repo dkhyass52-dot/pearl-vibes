@@ -6,6 +6,7 @@ import { page, tile, promo, sorted, subsOf, inCat, byId, fmt, esc, waLink, stran
 import { bead, near, letters } from "./perles.js";
 import { trip } from "./accueil.js";
 import { atelier, decode } from "./atelier.js";
+import { appli } from "./appli.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem("pv:" + k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem("pv:" + k, JSON.stringify(v)) } catch (e) {} } };
@@ -13,7 +14,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches, app = $("#
 const arr = v => Array.isArray(v) ? v : [];
 let cart = arr(store.get("cart", [])).filter(i => i && (i.custom || byId(i.id))), wish = arr(store.get("wish", [])).filter(byId), co = { zone: "cotonou", gift: false, name: "", place: "", note: "", ...store.get("checkout", {}) };
 if (!SHOP.zones.some(z => z.id === co.zone)) co.zone = "cotonou";
-let clean = [], tt;
+let clean = [], tt, app2 = null, cw = null;
 
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2800) }
 async function copy(txt, ok = "Copié") { try { await navigator.clipboard.writeText(txt); toast(ok); return true } catch (e) { toast("La copie est bloquée ici. Sélectionnez le texte à la main."); return false } }
@@ -28,7 +29,7 @@ function render(first) {
   if (pg.name === "accueil") { clean.push(trip($("#collections"), t => { if (forced !== t) { forced = t; tone() } })) }
   if ($("#atelier")) { const g = decode(location.hash); clean.push(atelier($("#atelier"), { toast, store, given: g, add: x => { addItem({ ...x, id: "atelier-" + Date.now(), custom: true }, x.opts, 1); openLayer("cart") } })); }
   if (pg.name === "shop") shopPage(pg.k); if (pg.name === "bijou") productPage(pg.p); if (pg.name === "aide") helpPage();
-  forced = null; requestAnimationFrame(tone);
+  forced = null; requestAnimationFrame(tone); if (app2) app2.page(pg.name);
 }
 const key = () => history.state && history.state.k; const pos = {}; history.scrollRestoration = "manual";
 function show(y = 0, jewel) {
@@ -51,12 +52,12 @@ document.addEventListener("click", e => {
 if (matchMedia("(hover:hover)").matches) document.addEventListener("pointerover", e => { const i = e.target.closest && e.target.closest(".tile"), m = i && $(".t-2[data-src]", i); if (m) { m.src = m.dataset.src; m.removeAttribute("data-src"); m.decode().then(() => m.classList.add("ok"), () => 0) } });
 
 /* la barre du haut prend la couleur de ce qui passe dessous */
-let forced = null, traf = 0; const HEX = { aubergine: "#43185c", soleil: "#f9bb0c", rose: "#ffc4d2", mala: "#005a43", nuit: "#1a0a26", blanc: "#fff", photo: "#fff" }, light = t => ["soleil", "rose", "blanc", "photo"].includes(t);
+let forced = null, traf = 0, barre = ""; const HEX = { aubergine: "#43185c", soleil: "#f9bb0c", rose: "#ffc4d2", mala: "#005a43", nuit: "#1a0a26", blanc: "#fff", photo: "#fff" }, light = t => ["soleil", "rose", "blanc", "photo"].includes(t);
 function tone() {
   traf = 0; const top = $("#top"); let t = "blanc", clear = false; for (const s of $$("#app [data-tone], #foot")) { if (s.classList.contains("plan")) continue; const r = s.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34 && r.width > innerWidth * .3) { t = s.dataset.tone; clear = s.id === "hero" && scrollY < 8; } }
   const tr = $("#collections.on"); if (tr) { const r = tr.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34) { t = forced || "soleil"; clear = r.bottom >= innerHeight - 4 } } else { const p = $$(".plan").find(p => { const r = p.getBoundingClientRect(); return r.top <= 34 && r.bottom > 34 }); if (p) t = p.dataset.tone }
   if (cur && cur.name === "bijou" && innerWidth > 800 && t !== "blanc") { const g = $(".pd-gal").getBoundingClientRect(); if (g.bottom > 34) { clear = true } }
-  top.style.background = clear ? "transparent" : HEX[t]; top.style.setProperty("--top", light(t) ? "#1a0a26" : "#fff"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
+  top.style.background = clear ? "transparent" : HEX[t]; if (HEX[t] !== barre) $("meta[name=theme-color]").content = barre = HEX[t]; top.style.setProperty("--top", light(t) ? "#1a0a26" : "#fff"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
 }
 addEventListener("scroll", () => { if (!traf) traf = requestAnimationFrame(tone) }, { passive: true }); addEventListener("resize", tone);
 
@@ -153,8 +154,8 @@ $("#sQ").addEventListener("input", drawSearch); $("#sF").addEventListener("submi
 
 /* ================= tiroirs ================= */
 let last = null;
-function openLayer(id) { if (!$("#" + id)) return; const prev = document.activeElement; closeAll(true); $("#toast").classList.remove("on"); last = prev; ({ cart: drawCart, wish: drawWish, search: drawSearch })[id](); const d = $("#" + id); d.inert = false; d.classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("lock"); setTimeout(() => (id === "search" ? $("#sQ") : $("[data-close]", d)).focus({ preventScroll: true }), 80) }
-function closeAll(q) { $$(".drawer.on").forEach(d => { d.classList.remove("on"); d.inert = true }); $("#scrim").classList.remove("on"); document.body.classList.remove("lock"); if (!q && last && last.isConnected) last.focus({ preventScroll: true }) }
+function openLayer(id) { if (!$("#" + id)) return; const prev = document.activeElement; closeAll(true); $("#toast").classList.remove("on"); last = prev; ({ cart: drawCart, wish: drawWish, search: drawSearch, install: () => app2.draw() })[id](); const d = $("#" + id); d.inert = false; d.classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("lock"); if (window.CloseWatcher) { cw = new CloseWatcher(); cw.onclose = () => { cw = null; closeAll() } } /* le bouton Retour d'Android ferme le panier */ setTimeout(() => (id === "search" ? $("#sQ") : $("[data-close]", d)).focus({ preventScroll: true }), 80) }
+function closeAll(q) { if (cw) { const c = cw; cw = null; c.destroy() } $$(".drawer.on").forEach(d => { d.classList.remove("on"); d.inert = true }); $("#scrim").classList.remove("on"); document.body.classList.remove("lock"); if (!q && last && last.isConnected) last.focus({ preventScroll: true }) }
 $("#scrim").onclick = () => closeAll(); addEventListener("keydown", e => {
   if (e.key === "Escape") closeAll(); if (e.key === "Tab") { const d = $(".drawer.on"); if (!d) return; const f = $$("a[href],button,input,select,textarea,summary", d).filter(x => x.offsetParent); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
 });
@@ -162,5 +163,6 @@ $("#num").onclick = () => copy(SHOP.whatsappDisplay, "Numéro copié");
 
 /* anciens liens (#bayas, #faq…) → nouvelles pages */
 if (!HASH) { const h = location.hash.slice(1), o = { bayas: "/bayas", colliers: "/colliers", bracelets: "/bracelets", boutique: "/boutique", tailles: "/aide", faq: "/aide", atelier: "/atelier" }[h]; if (o && here() === "/") history.replaceState({ k: 0 }, "", o); else history.replaceState({ k: 0 }, "") }
+app2 = appli({ store, openLayer, toast, copy }); addEventListener("offline", () => toast("Pas de connexion : les pages déjà vues restent ouvertes"));
 gone = here(); counts(); render(true);
 if (!HASH && import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
