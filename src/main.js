@@ -1,8 +1,8 @@
-import { SHOP } from "./config.js";
+import { SHOP, PRIX } from "./config.js";
 import { P } from "./data/products.js";
 import { LOOK } from "./data/look.js";
 import { L, here, HASH } from "./liens.js";
-import { page, tile, promo, sorted, subsOf, inCat, byId, fmt, esc, waLink, strand, TONES } from "./vues.js";
+import { page, tile, promo, sorted, subsOf, inCat, byId, fmt, des, prix, court, esc, waLink, strand, TONES } from "./vues.js";
 import { bead, near, letters } from "./perles.js";
 import { trip } from "./accueil.js";
 import { atelier, decode } from "./atelier.js";
@@ -12,7 +12,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const store = { get(k, d) { try { const v = localStorage.getItem("pv:" + k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem("pv:" + k, JSON.stringify(v)) } catch (e) {} } };
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, app = $("#app"), norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const arr = v => Array.isArray(v) ? v : [];
-let cart = arr(store.get("cart", [])).filter(i => i && (i.custom || byId(i.id))), wish = arr(store.get("wish", [])).filter(byId), co = { zone: "cotonou", gift: false, name: "", place: "", note: "", ...store.get("checkout", {}) };
+let cart = arr(store.get("cart", [])).filter(i => i && (i.custom || byId(i.id))).map(i => ({ ...i, price: i.custom ? PRIX[String(i.code).split("-")[0]] || PRIX.bracelet : byId(i.id).price })), wish = arr(store.get("wish", [])).filter(byId), co = { zone: "cotonou", gift: false, name: "", place: "", note: "", ...store.get("checkout", {}) };
 if (!SHOP.zones.some(z => z.id === co.zone)) co.zone = "cotonou";
 let clean = [], tt, app2 = null, cw = null;
 
@@ -57,20 +57,20 @@ function tone() {
   traf = 0; const top = $("#top"); let t = "blanc", clear = false; for (const s of $$("#app [data-tone], #foot")) { if (s.classList.contains("plan")) continue; const r = s.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34 && r.width > innerWidth * .3) { t = s.dataset.tone; clear = s.id === "hero" && scrollY < 8; } }
   const tr = $("#collections.on"); if (tr) { const r = tr.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34) { t = forced || "soleil"; clear = r.bottom >= innerHeight - 4 } } else { const p = $$(".plan").find(p => { const r = p.getBoundingClientRect(); return r.top <= 34 && r.bottom > 34 }); if (p) t = p.dataset.tone }
   if (cur && cur.name === "bijou" && innerWidth > 800 && t !== "blanc") { const g = $(".pd-gal").getBoundingClientRect(); if (g.bottom > 34) { clear = true } }
-  top.style.background = clear ? "transparent" : HEX[t]; if (HEX[t] !== barre) $("meta[name=theme-color]").content = barre = HEX[t]; top.style.setProperty("--top", light(t) ? "#1a0a26" : "#fff"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
+  top.style.background = clear ? "transparent" : HEX[t]; if (HEX[t] !== barre) $("meta[name=theme-color]").content = barre = HEX[t]; top.style.setProperty("--top", light(t) ? "#1a0a26" : "#fff"); top.style.setProperty("--inv", light(t) ? "#fff" : "#1a0a26"); top.classList.toggle("split", !!(cur && cur.name === "bijou"));
 }
 addEventListener("scroll", () => { if (!traf) traf = requestAnimationFrame(tone) }, { passive: true }); addEventListener("resize", tone);
 
 /* ================= catalogue ================= */
 const defaults = p => Object.fromEntries(Object.entries(p.opts).map(([k, v]) => [k, v[0]]));
 function shopPage(k) {
-  const f = { sub: "all", price: "all", sort: "feat" }, subs = $("#subs"), grid = $("#grid");
-  const list = () => { let l = inCat(k); if (f.sub === "rare") l = l.filter(p => p.stock <= 3); else if (f.sub === "perso") l = l.filter(p => p.perso); else if (f.sub !== "all") l = l.filter(p => p.sub === f.sub); if (f.price !== "all") { const [a, b] = f.price.split("-").map(Number); l = l.filter(p => p.price >= a && p.price < b) } return sorted(l, f.sort) };
-  const draw = () => { const l = list(); grid.innerHTML = l.length ? l.map(p => tile(p, wish)).join("") + promo(l.length) : `<div class="empty"><p>Aucune pièce à ce prix ici.</p><button class="btn" data-reset>Tout afficher</button></div>` };
+  const f = { sub: "all", sort: "feat" }, subs = $("#subs"), grid = $("#grid");
+  const list = () => { let l = inCat(k); if (f.sub === "rare") l = l.filter(p => p.stock <= 3); else if (f.sub === "perso") l = l.filter(p => p.perso); else if (f.sub !== "all") l = l.filter(p => p.sub === f.sub); return sorted(l, f.sort) };
+  const draw = () => { const l = list(); grid.innerHTML = l.length ? l.map(p => tile(p, wish)).join("") + promo(l.length) : `<div class="empty"><p>Aucune pièce ici pour le moment.</p><button class="btn" data-reset>Tout afficher</button></div>` };
   const chips = () => subs.innerHTML = subsOf(k).length < 2 ? "" : subsOf(k).map(([s, l, n]) => `<button data-sub="${s}" aria-pressed="${f.sub === s}">${l}<i>${n}</i></button>`).join(""); chips();
   subs.onclick = e => { const b = e.target.closest("[data-sub]"); if (!b) return; f.sub = b.dataset.sub; $$("button", subs).forEach(x => x.setAttribute("aria-pressed", x === b)); draw() };
-  $("#fPrice").onchange = e => { f.price = e.target.value; draw() }; $("#fSort").onchange = e => { f.sort = e.target.value; draw() };
-  grid.addEventListener("click", e => { if (e.target.closest("[data-reset]")) { f.sub = f.price = "all"; $("#fPrice").value = "all"; chips(); draw() } });
+  $("#fSort").onchange = e => { f.sort = e.target.value; draw() };
+  grid.addEventListener("click", e => { if (e.target.closest("[data-reset]")) { f.sub = "all"; chips(); draw() } });
 }
 
 /* ================= un bijou ================= */
@@ -82,7 +82,7 @@ function productPage(p) {
   const nm = $("#pdName"), ns = $("#nameStr"), sp = p.colors.map(near);
   if (nm) nm.oninput = () => { const v = letters(nm.value).trimStart(); const side = Array.from({ length: 5 }, (_, i) => sp[i % sp.length]); ns.innerHTML = v.trim() ? [...side.slice().reverse().map(s => bead(s)), ...[...v].map(c => c === " " ? bead(3) : bead(13, c)), ...side.map(s => bead(s))].join("") : "" };
   $("#pdForm").onsubmit = e => { e.preventDefault(); const o = {}; $$("fieldset", e.target).forEach(f => o[f.dataset.opt] = $("input:checked", f).value); const w = $("#pdWaist"); if (w) { const v = parseFloat(w.value); if (w.value && (v < 40 || v > 160)) { toast("Indiquez un tour entre 40 et 160 cm."); w.focus(); return } o.taille = w.value ? `tour ${w.value} cm` : "taille à préciser" } if (nm && nm.value.trim()) o.message = `«\u00a0${nm.value.trim()}\u00a0»`; else if (p.id === "col-initiale") { toast("Écrivez la lettre que vous voulez."); nm.focus(); return } addItem(p, o, q, $(".buy .btn")) };
-  $("#share").onclick = async () => { const url = SHOP.site + "/bijou/" + p.id, d = { title: p.name, text: `${p.name}, ${fmt(p.price)}`, url }; if (navigator.share) { try { await navigator.share(d); return } catch (e) { if (e.name === "AbortError") return } } copy(url, "Lien copié, collez-le où vous voulez") };
+  $("#share").onclick = async () => { const url = SHOP.site + "/bijou/" + p.id, d = { title: p.name, text: `${p.name}, ${prix(p)}`, url }; if (navigator.share) { try { await navigator.share(d); return } catch (e) { if (e.name === "AbortError") return } } copy(url, "Lien copié, collez-le où vous voulez") };
 }
 
 /* ================= aide ================= */
@@ -114,21 +114,21 @@ function addItem(p, opts, qty, from) {
   counts();
 }
 function counts() { const n = cart.reduce((s, i) => s + i.qty, 0); $$("[data-n=cart]").forEach(e => { e.textContent = n; e.classList.toggle("on", n > 0) }); $$("[data-n=wish]").forEach(e => { e.textContent = wish.length; e.classList.toggle("on", wish.length > 0) }) }
-function totals() { const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), z = SHOP.zones.find(z => z.id === co.zone), free = sub >= SHOP.freeShipping && z.fee > 0, ship = z.fee === null ? null : free ? 0 : z.fee, gift = co.gift ? SHOP.giftWrap : 0; return { sub, z, ship, gift, total: sub + (ship || 0) + gift } }
+const fixe = i => !i.custom && !!byId(i.id).fixe;
+function totals() { const est = cart.some(i => !fixe(i)), sub = cart.reduce((s, i) => s + i.price * i.qty, 0), z = SHOP.zones.find(z => z.id === co.zone), ship = z.fee, gift = co.gift ? SHOP.giftWrap : 0; return { est, sub, z, ship, gift, total: sub + (ship || 0) + gift } }
 const plain = n => fmt(n).replace(/[\u00a0\u202f]/g, " ");
 function ref() { let r = store.get("ref", null); if (!r) { r = "PV-" + Math.floor(1000 + Math.random() * 9000); store.set("ref", r) } return r }
 function message() {
   const T = totals(), l = [`Bonjour ${SHOP.name} ✨`, "Je souhaite commander :", "", `Commande ${ref()}`];
-  cart.forEach((i, n) => { l.push(`${n + 1}. ${i.name}${optStr(i.opts) ? ` (${optStr(i.opts)})` : ""} × ${i.qty} = ${plain(i.price * i.qty)}`); if (i.detail) l.push(`   ${i.detail}`); if (i.code) l.push(`   Voir la création : ${SHOP.site}/atelier#${i.code}`) });
-  l.push("", `Sous-total : ${plain(T.sub)}`); if (co.gift) l.push(`Écrin cadeau : ${plain(SHOP.giftWrap)}`);
-  l.push(`Livraison (${T.z.label}) : ${T.ship === null ? "sur devis" : T.ship === 0 ? (T.z.id === "retrait" ? "retrait" : "offerte") : plain(T.ship)}`, `Total : ${plain(T.total)}${T.ship === null ? " + livraison" : ""}`, "");
-  if (co.name) l.push(`Nom : ${co.name}`); if (co.place) l.push(`Quartier / ville : ${co.place}`); if (co.gift && co.note) l.push(`Mot pour la carte : ${co.note}`); l.push("", "Merci de me confirmer la disponibilité 🙏"); return l.join("\n");
+  cart.forEach((i, n) => { l.push(`${n + 1}. ${i.name}${optStr(i.opts) ? ` (${optStr(i.opts)})` : ""} × ${i.qty}, ${fixe(i) ? "" : "à partir de "}${plain(i.price * i.qty)}`); if (i.detail) l.push(`   ${i.detail}`); if (i.code) l.push(`   Voir la création : ${SHOP.site}/atelier#${i.code}`) });
+  l.push("", `Bijoux : ${T.est ? "à partir de " : ""}${plain(T.sub)}`); if (co.gift) l.push(`Écrin cadeau : ${plain(SHOP.giftWrap)}`);
+  l.push(`Livraison (${T.z.label}) : ${T.ship === null ? "sur devis" : T.ship === 0 ? "gratuit" : plain(T.ship)}`, `Total : ${T.est ? "à partir de " : ""}${plain(T.total)}${T.ship === null ? " + livraison" : ""}`, "");
+  if (co.name) l.push(`Nom : ${co.name}`); if (co.place) l.push(`Quartier / ville : ${co.place}`); if (co.gift && co.note) l.push(`Mot pour la carte : ${co.note}`); l.push("", `Merci de me confirmer ${T.est ? "le prix exact et " : ""}la disponibilité 🙏`); return l.join("\n");
 }
-function filLivraison(sub) { const n = 20, k = Math.min(n, Math.floor(sub / SHOP.freeShipping * n)), left = SHOP.freeShipping - sub, col = cart.flatMap(i => { const p = byId(i.id); return p ? p.colors.map(near) : [0, 3] }); return `<div class="fil"><p>${left > 0 ? `Encore <b>${fmt(left)}</b> et la livraison est offerte` : `<b>Votre fil est complet, la livraison est offerte</b>`}</p><div>${Array.from({ length: n }, (_, i) => i < k ? bead(col[i % col.length] ?? 0) : `<i class="b o"></i>`).join("")}</div></div>` }
 function drawCart() {
   const b = $("#cartB"), f = $("#cartF"); if (!cart.length) { f.hidden = true; b.innerHTML = `<div class="d-e"><span class="strand">${[0, 0, 3, 0, 0].map(s => bead(s)).join("")}</span><p>Rien sur le fil pour l'instant.</p><a class="btn" style="--on:var(--aubergine)" href="${L("/boutique")}">Voir les bijoux</a></div>`; return }
   f.hidden = false; const T = totals();
-  b.innerHTML = filLivraison(T.sub) + cart.map((i, n) => `<div class="it">${i.custom ? `<span class="it-i"><img src="${esc(i.img)}" alt=""></span>` : pic(i.id)}<div><b>${esc(i.name)}</b><small>${esc(optStr(i.opts))}${i.detail ? "<br>" + esc(i.detail) : ""}</small><span class="qty"><button data-q="${n}" data-d="-1" aria-label="Une de moins">−</button><span>${i.qty}</span><button data-q="${n}" data-d="1" aria-label="Une de plus">+</button></span></div><div class="it-r"><span>${fmt(i.price * i.qty)}</span><button data-rm="${n}">Retirer</button></div></div>`).join("") + `
+  b.innerHTML = cart.map((i, n) => `<div class="it">${i.custom ? `<span class="it-i"><img src="${esc(i.img)}" alt=""></span>` : pic(i.id)}<div><b>${esc(i.name)}</b><small>${esc(optStr(i.opts))}${i.detail ? "<br>" + esc(i.detail) : ""}</small><span class="qty"><button data-q="${n}" data-d="-1" aria-label="Une de moins">−</button><span>${i.qty}</span><button data-q="${n}" data-d="1" aria-label="Une de plus">+</button></span></div><div class="it-r"><span>${fixe(i) ? fmt(i.price * i.qty) : des(i.price * i.qty)}</span><button data-rm="${n}">Retirer</button></div></div>`).join("") + `
   <form class="d-form" autocomplete="on" onsubmit="return false">
     <label class="gift"><input type="checkbox" id="gift" ${co.gift ? "checked" : ""}><span>Écrin cadeau<small>Boîte rigide, ruban et mot écrit à la main</small></span>${fmt(SHOP.giftWrap)}</label>
     ${co.gift ? `<label><span>Votre mot</span><textarea id="cNote" maxlength="160" placeholder="Joyeux anniversaire ma reine">${esc(co.note)}</textarea></label>` : ""}
@@ -143,13 +143,13 @@ function drawCart() {
   sumUp();
 }
 const keep = () => store.set("checkout", co);
-function sumUp() { const T = totals(); $("#sum").innerHTML = `<div><span>Sous-total</span><span>${fmt(T.sub)}</span></div>${co.gift ? `<div><span>Écrin cadeau</span><span>${fmt(T.gift)}</span></div>` : ""}<div><span>Livraison</span><span>${T.ship === null ? "Sur devis" : T.ship === 0 ? (T.z.id === "retrait" ? "Retrait" : "Offerte") : fmt(T.ship)}</span></div><div class="tot"><span>Total</span><b>${fmt(T.total)}</b></div>`; const m = message(); $("#msg").textContent = m; $("#wa").href = waLink(m) }
+function sumUp() { const T = totals(); $("#sum").innerHTML = `<div><span>Bijoux</span><span>${T.est ? des(T.sub) : fmt(T.sub)}</span></div>${co.gift ? `<div><span>Écrin cadeau</span><span>${fmt(T.gift)}</span></div>` : ""}<div><span>Livraison</span><span>${T.ship === null ? "Sur devis" : T.ship === 0 ? "Gratuit" : fmt(T.ship)}</span></div><div class="tot"><span>Total${T.est ? " à partir de" : ""}</span><b>${fmt(T.total)}</b></div>${T.est ? `<p class="s-n">Prix exact confirmé sur WhatsApp.</p>` : ""}`; const m = message(); $("#msg").textContent = m; $("#wa").href = waLink(m) }
 $("#cartB").addEventListener("click", e => { const q = e.target.closest("[data-q]"), r = e.target.closest("[data-rm]"); if (!q && !r) return; const y = $("#cartB").scrollTop; if (q) { const i = cart[+q.dataset.q]; i.qty += +q.dataset.d; if (i.qty < 1) cart.splice(+q.dataset.q, 1) } else cart.splice(+r.dataset.rm, 1); save(); counts(); drawCart(); $("#cartB").scrollTop = y });
-function drawWish() { $("#wishB").innerHTML = wish.length ? wish.map(id => { const p = byId(id); return `<div class="it">${pic(id)}<div><a href="${L("/bijou/" + id)}"><b>${p.name}</b></a><small>${fmt(p.price)}</small></div><div class="it-r"><button data-wish="${id}">Retirer</button></div></div>` }).join("") : `<div class="d-e"><p>Touchez le cœur d'un bijou pour le garder ici.</p><a class="btn" style="--on:var(--aubergine)" href="${L("/boutique")}">Voir les bijoux</a></div>` }
+function drawWish() { $("#wishB").innerHTML = wish.length ? wish.map(id => { const p = byId(id); return `<div class="it">${pic(id)}<div><a href="${L("/bijou/" + id)}"><b>${p.name}</b></a><small>${prix(p).replace(/^à/, "À")}</small></div><div class="it-r"><button data-wish="${id}">Retirer</button></div></div>` }).join("") : `<div class="d-e"><p>Touchez le cœur d'un bijou pour le garder ici.</p><a class="btn" style="--on:var(--aubergine)" href="${L("/boutique")}">Voir les bijoux</a></div>` }
 
 /* ================= recherche ================= */
-const words = P.map(p => norm(`${p.name} ${p.mat} ${p.desc} ${p.cat} ${p.badges.join(" ")}`));
-function drawSearch() { const q = norm($("#sQ").value.trim()).split(/\s+/).filter(Boolean), l = q.length ? P.filter((p, i) => q.every(w => words[i].includes(w.replace(/s$/, "")))) : P.filter(p => p.isNew).sort((a, b) => b.isNew - a.isNew).slice(0, 6); $("#searchB").innerHTML = l.length ? l.map(p => `<a class="s-r" href="${L("/bijou/" + p.id)}">${pic(p.id)}<b>${p.name}</b><span>${fmt(p.price)}</span></a>`).join("") : `<div class="d-e"><p>Rien pour « ${esc($("#sQ").value.trim())} ».</p><a class="btn" style="--on:var(--aubergine)" href="${L("/atelier")}">Le composer dans l'Atelier</a></div>` }
+const words = P.map(p => norm(`${p.name} ${p.mat} ${p.desc} ${p.cat} ${{ cheveux: "hair cuffs tresse lock vanille locs braids", pied: "chaine de cheville chevillere anklet", tete: "cheveux headband diademe" }[p.cat] || ""} ${{ barrette: "pince epingle", couple: "amoureux aimant coeur saint valentin" }[p.sub] || ""} ${p.badges.join(" ")}`));
+function drawSearch() { const q = norm($("#sQ").value.trim()).split(/\s+/).filter(Boolean), l = q.length ? P.filter((p, i) => q.every(w => words[i].includes(w.replace(/s$/, "")))) : P.filter(p => p.isNew).sort((a, b) => b.isNew - a.isNew).slice(0, 6); $("#searchB").innerHTML = l.length ? l.map(p => `<a class="s-r" href="${L("/bijou/" + p.id)}">${pic(p.id)}<b>${p.name}</b><span>${court(p)}</span></a>`).join("") : `<div class="d-e"><p>Rien pour « ${esc($("#sQ").value.trim())} ».</p><a class="btn" style="--on:var(--aubergine)" href="${L("/atelier")}">Le composer dans l'Atelier</a></div>` }
 $("#sQ").addEventListener("input", drawSearch); $("#sF").addEventListener("submit", e => { e.preventDefault(); $("#sQ").blur() });
 
 /* ================= tiroirs ================= */

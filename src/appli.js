@@ -1,32 +1,43 @@
 /* Installer Pearl Vibes sur le téléphone, comme une application.
    Android et ordinateur : le navigateur montre sa propre fenêtre d'installation.
-   iPhone, ou page ouverte dans Instagram, Facebook, TikTok : on explique les gestes. */
+   iPhone, ou page ouverte dans Instagram, Facebook, TikTok : on explique les gestes.
+   Le bouton « Installer » est en haut de l'écran, sur l'accueil, en bas du site et sur la page /installer. */
 import { HASH } from "./liens.js";
 import { SHOP } from "./config.js";
-const ua = navigator.userAgent, $ = s => document.querySelector(s);
+const ua = navigator.userAgent, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(ua);
 const DANS_APPLI = /FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|TikTok|Snapchat|; wv\)/i.test(ua);
-const PAUSE = 14 * 864e5; /* la carte ne revient pas avant 14 jours */
+const PAUSE = 3 * 864e5; /* la carte ne revient pas avant 3 jours */
 
 export function appli({ store, openLayer, toast, copy }) {
-  let ask = null, seen = 0, shown = false, t1, t2; const card = $("#inst"), li = $("#instLi"), off = HASH || APP;
-  const ready = () => { li.hidden = off || !(ask || IOS || ANDROID) };
+  let ask = null, shown = false, t1, t2; const card = $("#inst"), off = HASH || APP;
+  const steps = l => `<ol class="in-l">${l.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
+  /* ce qu'on montre selon le téléphone */
+  function guide() {
+    const part = `<svg class="in-ic" aria-label="Partager"><use href="#i-share"/></svg>`;
+    if (APP) return `<p class="in-ok">Vous êtes déjà dans l'application.</p>`;
+    if (ask) return `<button class="btn in-go" data-install>Installer maintenant</button><p class="in-ok">Une petite fenêtre s'ouvre : touchez <b>Installer</b>. C'est tout.</p>`;
+    if (DANS_APPLI) return (ANDROID ? `<a class="btn in-go" href="intent://${SHOP.site.replace("https://", "")}/installer#Intent;scheme=https;package=com.android.chrome;end">Ouvrir dans Chrome</a><p class="in-ok">Rien ne se passe ? Faites comme ceci :</p>` : "")
+      + steps(["Touchez le menu <b>⋮</b> ou <b>…</b> en haut de l'écran.", `Choisissez <b>Ouvrir dans ${IOS ? "Safari" : "Chrome"}</b> ou <b>Ouvrir dans le navigateur</b>.`, "En haut du site, touchez <b>Installer</b>."]) + `<button class="btn line" data-copy-url>Copier l'adresse du site</button>`;
+    if (IOS) return steps([`Touchez le bouton Partager ${part} de votre navigateur. Si vous ne le voyez pas, ouvrez d'abord le menu <b>…</b>`, "Descendez dans la liste et choisissez <b>Sur l'écran d'accueil</b>.", "Touchez <b>Ajouter</b>."]);
+    if (ANDROID) return steps(["Ouvrez le menu <b>⋮</b> de votre navigateur.", "Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.", "Confirmez."]);
+    return `<p class="in-ok">Ouvrez cette page sur votre téléphone pour l'installer.</p><button class="btn line" data-copy-url>Copier le lien</button>`;
+  }
+  const ready = () => {
+    const on = !off && !!(ask || IOS || ANDROID); $$("[data-si-appli]").forEach(e => e.hidden = !on); document.body.classList.toggle("a-installer", on);
+    const p = $("#instPage"); if (p && !HASH) p.innerHTML = guide(); if ($("#install").classList.contains("on")) draw();
+  };
   const hide = () => { clearTimeout(t1); clearTimeout(t2); card.classList.remove("on"); card.inert = true };
+  function draw() { $("#installB").innerHTML = `<div class="in-top"><img src="/icones/appli-192.png" width="96" height="96" alt=""><p>Pearl Vibes s'ouvre en un geste, en plein écran. C'est gratuit et ça ne prend presque pas de place.</p></div>${guide()}` }
   async function install() { hide(); if (!ask) return openLayer("install"); const a = ask; ask = null; a.prompt(); const r = await a.userChoice.catch(() => 0); if (!r || r.outcome !== "accepted") store.set("inst", Date.now()); ready() }
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; ready() });
-  addEventListener("appinstalled", () => { ask = null; hide(); li.hidden = true; store.set("inst", Date.now() + 3e12); toast("Pearl Vibes est sur votre écran d'accueil") });
-  document.addEventListener("click", e => { if (e.target.closest("[data-install]")) install(); if (e.target.closest("[data-inst-x]")) hide(); if (e.target.closest("[data-copy-url]")) copy(SHOP.site, "Adresse copiée") });
-  ready(); hide();
+  addEventListener("appinstalled", () => { ask = null; hide(); $$("[data-si-appli]").forEach(e => e.hidden = true); document.body.classList.remove("a-installer"); store.set("inst", Date.now() + 3e12); toast("Pearl Vibes est sur votre écran d'accueil") });
+  document.addEventListener("click", e => { if (e.target.closest("[data-install]")) install(); if (e.target.closest("[data-inst-x]")) hide(); if (e.target.closest("[data-copy-url]")) copy(SHOP.site + "/installer", "Lien copié") });
+  hide();
   return {
-    /* à chaque page vue : la carte vient une seule fois, à partir de la 3e page, jamais sur une fiche ni dans l'Atelier */
-    page(name) { seen++; hide(); if (off || shown || seen < 3 || name === "bijou" || name === "atelier" || Date.now() - store.get("inst", 0) < PAUSE) return; t1 = setTimeout(() => { if (!(ask || (IOS && !DANS_APPLI)) || document.body.classList.contains("lock")) return; shown = true; store.set("inst", Date.now()); card.inert = false; card.classList.add("on"); t2 = setTimeout(hide, 16000) }, 1800) },
-    draw() {
-      const part = `<svg class="in-ic" aria-label="Partager"><use href="#i-share"/></svg>`;
-      const l = DANS_APPLI ? ["Touchez le menu <b>⋮</b> ou <b>…</b> en haut de l'écran.", `Choisissez <b>Ouvrir dans ${IOS ? "Safari" : "Chrome"}</b> ou <b>Ouvrir dans le navigateur</b>.`, "Tout en bas du site, touchez <b>Installer l'application</b>."]
-        : IOS ? [`Touchez le bouton Partager ${part} de votre navigateur. Si vous ne le voyez pas, ouvrez d'abord le menu <b>…</b>`, "Descendez dans la liste et choisissez <b>Sur l'écran d'accueil</b>.", "Touchez <b>Ajouter</b>."]
-        : ["Ouvrez le menu <b>⋮</b> de votre navigateur.", "Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.", "Confirmez."];
-      $("#installB").innerHTML = `<div class="in-top"><img src="/icones/appli-192.png" width="96" height="96" alt=""><p>Pearl Vibes s'ouvre en un geste, en plein écran. C'est gratuit et ça ne prend presque pas de place.</p></div><ol class="in-l">${l.map(x => `<li><span>${x}</span></li>`).join("")}</ol>${DANS_APPLI ? `<button class="btn line" data-copy-url>Copier l'adresse du site</button>` : ""}`;
-    }
+    draw,
+    /* à chaque page vue. La carte vient une fois par visite, dès la première page, jamais sur une fiche ni dans l'Atelier */
+    page(name) { ready(); hide(); if (off || shown || ["bijou", "atelier", "installer"].includes(name) || Date.now() - store.get("inst", 0) < PAUSE) return; t1 = setTimeout(() => { if (!(ask || (IOS && !DANS_APPLI)) || document.body.classList.contains("lock")) return; shown = true; store.set("inst", Date.now()); card.inert = false; card.classList.add("on"); t2 = setTimeout(hide, 20000) }, 4000) }
   };
 }

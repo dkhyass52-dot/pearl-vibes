@@ -1,4 +1,5 @@
 /* L'Atelier : on enfile les perles une à une, le prix suit. */
+import { PRIX } from "./config.js";
 import { BEADS, KIND, LETTER, MIXES } from "./data/atelier.js";
 import { loadBeads, letters, draw, shadow, contact } from "./perles.js";
 import { fmt } from "./vues.js";
@@ -14,8 +15,7 @@ export function atelier(root, { toast, add, store, name, given }) {
   if (!at || !KIND[at.kind] || !Array.isArray(at.beads) || at.beads.some(b => !b.ch && !byId[b.id])) at = null;
   const mk = (id, ch) => ({ id, ch }), S = { kind: "bracelet", len: 17, beads: [], ...(at || {}) };
   const cap = () => S.len * 10, used = () => S.beads.reduce((s, b) => s + mm(b), 0), fits = b => used() + mm(b) <= cap() + .5;
-  const price = () => S.beads.length ? KIND[S.kind].base + Math.round(S.beads.reduce((s, b) => s + info(b).p, 0) * KIND[S.kind].rate / 50) * 50 : 0;
-  const unit = b => Math.round(b.p * KIND[S.kind].rate / 5) * 5;
+  const price = () => PRIX[S.kind];
   const push = (id, ch) => { const b = mk(id, ch); if (!fits(b)) return false; S.beads.push(b); return true };
   const plain = l => l.map(({ id, ch }) => ch ? { ch } : { id });
 
@@ -47,8 +47,8 @@ export function atelier(root, { toast, add, store, name, given }) {
   }
   function loop() { if (dead) return; if (frame() > .12) requestAnimationFrame(loop); else on = false }
   const wake = () => { if (!on && W) { on = true; requestAnimationFrame(loop) } };
-  function sync(jump) { layout(jump); $("#atTotal").textContent = fmt(price()); $("#atInfo").textContent = full ? "Le fil est complet" : "Fil, fermoir doré et montage inclus"; $("#atHint").hidden = !S.beads.length; store.set("atelier2", { kind: S.kind, len: S.len, beads: plain(S.beads) }); wake() }
-  function setKind(k, len) { S.kind = k; const K = KIND[k], r = $("#len"); r.min = K.min; r.max = K.max; r.step = K.step; S.len = len || K.def; r.value = S.len; $("#lenHint").textContent = K.hint; root.querySelectorAll("#tray em").forEach((e, i) => e.textContent = fmt(unit(BEADS[i]))); $("#atName label").textContent = `Prénom en lettres, ${fmt(unit(LETTER))} la perle`; outLen(); root.querySelectorAll("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); if (W) shape() }
+  function sync(jump) { layout(jump); $("#atTotal").textContent = fmt(price()); $("#atInfo").textContent = full ? "Le fil est complet" : "Prix exact sur WhatsApp"; $("#atHint").hidden = !S.beads.length; store.set("atelier2", { kind: S.kind, len: S.len, beads: plain(S.beads) }); wake() }
+  function setKind(k, len) { S.kind = k; const K = KIND[k], r = $("#len"); r.min = K.min; r.max = K.max; r.step = K.step; S.len = len || K.def; r.value = S.len; $("#lenHint").textContent = K.hint; outLen(); root.querySelectorAll("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); if (W) shape() }
   const outLen = () => $("#lenOut").textContent = String(S.len).replace(".", ",") + " cm";
   const trim = () => { while (used() > cap() + .5) S.beads.length % 2 ? S.beads.pop() : S.beads.shift() };
   function fill() { const m = plain(S.beads).filter(b => !b.ch); if (!m.length) return; let i = 0; while (i < 900 && push(m[i % m.length].id)) i++ }

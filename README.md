@@ -13,10 +13,10 @@ Vercel fait `npm run build` tout seul à chaque `git push`.
 ## Où changer quoi
 | Je veux changer | Fichier |
 |---|---|
-| Numéro WhatsApp, frais de livraison, adresse du site | `src/config.js` |
-| Noms, prix, stock, descriptions des bijoux | `src/data/products.js` |
+| Prix « à partir de », numéro WhatsApp, frais de livraison, adresse du site | `src/config.js` |
+| Noms, stock, descriptions des bijoux | `src/data/products.js` |
 | Couleur du fond d'un bijou, photo détourée ou non | `src/data/look.js` |
-| Perles et prix de l'Atelier | `src/data/atelier.js` |
+| Perles de l'Atelier | `src/data/atelier.js` |
 | Textes des pages | `src/vues.js` |
 | Couleurs et mise en page | `src/styles/main.css` |
 

@@ -1,6 +1,7 @@
 /* L'habillage de chaque bijou.
    tone : couleur de la case, la même que le fond de la photo (aubergine, soleil, rose, mala)
    deux : nom de la deuxième photo de la fiche
+   vues : à la place de « deux », quand un bijou a plus de deux photos (nom du fichier : nom affiché)
    Photos : public/img/photos/<id>.webp (gros plan) et public/img/photos/<id>-2.webp, portrait 4:5, 1100 px de large,
    avec une petite version de 560 px : <id>-s.webp et <id>-2-s.webp */
 export const LOOK = {
@@ -39,6 +40,19 @@ export const LOOK = {
   "baya-rubis-trefles": { tone: "rose", deux: "Porté" },
   "baya-cristal-rose": { tone: "mala", deux: "Détail" },
   "baya-rouge-message": { tone: "aubergine", deux: "Détail" },
-  "chv-cauris-spirales": { tone: "aubergine", deux: "Porté" },
-  "chv-cauris-anneaux": { tone: "mala", deux: "Porté" }
+  "br-couple": { tone: "rose", vues: { portrait: "À deux", aplat: "Les deux bracelets" } },
+  "pied-trefle": { tone: "mala", vues: { assise: "Pieds nus" } },
+  "pied-coeurs": { tone: "rose", vues: { talon: "Avec des talons" } },
+  "pied-cristal": { tone: "soleil", deux: "Détail" },
+  "pied-fines": { tone: "aubergine", deux: "Détail" },
+  "serre-bleu": { tone: "soleil", vues: { "2": "Détail", tous: "Les quatre modèles" } },
+  "serre-champagne": { tone: "mala", vues: { "2": "Détail", tous: "Les quatre modèles" } },
+  "serre-rose": { tone: "rose", vues: { "2": "Détail", tous: "Les quatre modèles" } },
+  "serre-multi": { tone: "aubergine", vues: { "2": "Détail", tous: "Les quatre modèles" } },
+  "chv-barrette": { tone: "soleil", vues: { aplat: "De près" } },
+  "chv-cauris-spirales": { tone: "aubergine", vues: { locks: "Sur des locks", homme: "Pour lui", pose: "La pose", aplat: "Les trois bijoux" } },
+  "chv-trois-metaux": { tone: "soleil", vues: { portrait: "Sur des locks", aplat: "Les trois bijoux" } },
+  "chv-pierres": { tone: "rose", vues: { portrait: "Sur un carré", aplat: "Les trois bijoux" } },
+  "chv-volutes": { tone: "soleil", vues: { portrait: "Sur de longues tresses", aplat: "Les six bijoux" } },
+  "chv-cauris-anneaux": { tone: "mala", vues: { tresses: "Sur des tresses", vanilles: "Sur des vanilles", chignon: "Sur un chignon", paume: "Les huit cauris" } }
 };

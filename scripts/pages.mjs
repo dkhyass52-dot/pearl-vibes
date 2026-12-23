@@ -4,7 +4,7 @@
 import fs from "node:fs"; import path from "node:path";
 import { page, esc } from "../src/vues.js"; import { P, CATS } from "../src/data/products.js"; import { SHOP } from "../src/config.js";
 const D = "dist", tpl = fs.readFileSync(D + "/index.html", "utf8");
-const urls = ["/", "/boutique", ...Object.values(CATS).map(c => "/" + c.slug), "/atelier", "/aide", ...P.map(p => "/bijou/" + p.id)];
+const urls = ["/", "/boutique", ...Object.values(CATS).map(c => "/" + c.slug), "/atelier", "/aide", "/installer", ...P.map(p => "/bijou/" + p.id)];
 function write(url, out) {
   const g = page(url, {}), abs = SHOP.site + url, img = SHOP.site + g.img;
   let head = `<title>${esc(g.title)}</title>
@@ -13,7 +13,7 @@ function write(url, out) {
 <meta property="og:type" content="${g.p ? "product" : "website"}"><meta property="og:site_name" content="Pearl Vibes"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="${esc(g.title.replace(" | Pearl Vibes", ""))}"><meta property="og:description" content="${esc(g.desc)}"><meta property="og:url" content="${abs}">
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
-  if (g.p) head += `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: g.p.name, description: g.p.desc, image: img, material: g.p.mat, brand: { "@type": "Brand", name: "Pearl Vibes" }, offers: { "@type": "Offer", price: g.p.price, priceCurrency: "XOF", availability: "https://schema.org/InStock", url: abs } }).replace(/</g, "\\u003c")}</script>`;
+  if (g.p) head += `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: g.p.name, description: g.p.desc, image: img, material: g.p.mat, brand: { "@type": "Brand", name: "Pearl Vibes" }, offers: { ...(g.p.fixe ? { "@type": "Offer", price: g.p.price } : { "@type": "AggregateOffer", lowPrice: g.p.price, offerCount: 1 }), priceCurrency: "XOF", availability: "https://schema.org/InStock", url: abs } }).replace(/</g, "\\u003c")}</script>`;
   const html = tpl.replace(/<!--tete-->[\s\S]*?<!--\/tete-->/, () => head).replace('<main id="app"><!--page--></main>', () => `<main id="app" data-path="${url}">${g.html}</main>`);
   fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, html);
 }
